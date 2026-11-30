@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Plugins\Astrology\Http\Controllers\NatalChartController;
 use Plugins\Astrology\Http\Controllers\BiwheelChartController;
 use Plugins\Astrology\Http\Controllers\PublicChartController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 
 // Rotas Administrativas
 Route::middleware(['web', 'auth', 'role:admin,editor,astrologer', 'permission:manage-charts'])
@@ -32,6 +33,9 @@ Route::middleware(['web', 'auth', 'role:admin,editor,astrologer', 'permission:ma
 
         Route::get('charts/{chart}/solar-return/download-svg', [NatalChartController::class, 'solarReturnDownloadSvg'])
             ->name('charts.solar-return.download-svg');
+
+        Route::get('charts/{chart}/open-in-calculator', [NatalChartController::class, 'openInCalculator'])
+            ->name('charts.open-in-calculator');
     });
 
 // Rotas Públicas e API
@@ -44,7 +48,8 @@ Route::middleware(['web'])
             ->name('calculator.index');
 
         Route::post('calculadora', [PublicChartController::class, 'calculate'])
-            ->middleware('throttle:20,1')
+            ->middleware('throttle:12,1')
+            ->withoutMiddleware([ValidateCsrfToken::class])
             ->name('calculator.calculate');
 
         Route::get('calculadora/download-svg/{token}', [PublicChartController::class, 'downloadSvg'])
@@ -59,6 +64,7 @@ Route::middleware(['web'])
             ->name('api.chart');
 
         Route::match(['get', 'post'], 'calculadora/clock', [PublicChartController::class, 'astroClock'])
-            ->middleware('throttle:20,1')
+            ->middleware('throttle:12,1')
+            ->withoutMiddleware([ValidateCsrfToken::class])
             ->name('calculator.sky-now');
     });

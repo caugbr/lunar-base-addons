@@ -1,0 +1,254 @@
+.astro-anim-player {
+    position: relative;
+    margin: 0 auto var(--space-lg, 1.5rem);
+    background: var(--color-bg-card, #1A1E3A);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.14));
+    border-radius: var(--radius-md, 10px);
+    padding: 0.85rem 1rem;
+    color: var(--color-text, #E8E6F0);
+    font-family: var(--font-body, system-ui, sans-serif);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+.astro-anim-inner {
+    transition: opacity 0.25s ease;
+}
+
+.astro-anim-player.is-locked .astro-anim-inner {
+    opacity: 0.4;
+    pointer-events: none;
+    user-select: none;
+}
+
+.astro-anim-gate {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.75rem;
+    border-radius: inherit;
+    background: rgba(11, 13, 23, 0.22);
+}
+
+.astro-anim-player.is-locked .astro-anim-gate {
+    display: flex;
+}
+
+[data-theme="light"] .astro-anim-gate {
+    background: rgba(255, 255, 255, 0.32);
+}
+
+.astro-anim-gate-btn {
+    appearance: none;
+    background: var(--color-primary-dark, #9D7CFF);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.6rem 1.25rem;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.astro-anim-gate-btn:hover:not(:disabled) {
+    background: var(--color-primary, #C8B6FF);
+    color: var(--color-bg-deep, #0B0D17);
+    transform: translateY(-1px);
+}
+
+[data-theme="light"] .astro-anim-gate-btn:hover:not(:disabled) {
+    color: #ffffff;
+}
+
+.astro-anim-gate-btn:disabled {
+    opacity: 0.85;
+    cursor: wait;
+}
+
+.astro-anim-gate-error {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #fca5a5;
+    text-align: center;
+}
+
+[data-theme="light"] .astro-anim-gate-error {
+    color: #b91c1c;
+}
+
+[data-theme="light"] .astro-anim-player {
+    box-shadow: 0 4px 16px rgba(123, 95, 199, 0.08);
+}
+
+.astro-anim-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.7rem;
+}
+
+.astro-anim-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.astro-anim-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-hero-badge-bg, rgba(200, 182, 255, 0.12));
+    color: var(--color-primary, #C8B6FF);
+    border: 1px solid var(--color-border-hover, rgba(200, 182, 255, 0.25));
+}
+
+.astro-anim-current-dt {
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.astro-anim-offset {
+    font-size: 0.78rem;
+    color: var(--color-text-muted, #8A87A8);
+    font-variant-numeric: tabular-nums;
+}
+
+.astro-anim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.astro-anim-btn {
+    appearance: none;
+    border: 1px solid var(--color-border-hover, rgba(200, 182, 255, 0.22));
+    background: var(--color-bg-dark, #12152B);
+    color: var(--color-text, #E8E6F0);
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.38rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.astro-anim-btn:hover:not(:disabled) {
+    border-color: var(--color-primary, #C8B6FF);
+    background: var(--color-bg-card-hover, #22274A);
+}
+
+.astro-anim-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.astro-anim-btn-play {
+    background: var(--color-primary-dark, #9D7CFF);
+    border-color: var(--color-primary-dark, #9D7CFF);
+    color: #ffffff;
+}
+
+.astro-anim-btn-play:hover:not(:disabled) {
+    background: var(--color-primary, #C8B6FF);
+    color: var(--color-bg-deep, #0B0D17);
+}
+
+[data-theme="light"] .astro-anim-btn-play:hover:not(:disabled) {
+    color: #ffffff;
+}
+
+.astro-anim-select-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--color-text-muted, #8A87A8);
+}
+
+.astro-anim-select {
+    background: var(--color-bg-dark, #12152B);
+    color: var(--color-text, #E8E6F0);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.16));
+    border-radius: var(--radius-sm, 8px);
+    padding: 0.34rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+.astro-anim-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.astro-anim-bound {
+    font-size: 0.74rem;
+    color: var(--color-text-muted, #8A87A8);
+    min-width: 34px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.astro-anim-range-track {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.astro-anim-range {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--color-primary-dark, #9D7CFF);
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+}
+
+.astro-anim-center-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background: var(--color-text-muted, #8A87A8);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.astro-anim-status {
+    margin-top: 0.4rem;
+    font-size: 0.76rem;
+    color: var(--color-text-muted, #8A87A8);
+    min-height: 1em;
+}
+
+.astro-anim-status.is-error {
+    color: #f87171;
+}
+
+@media (max-width: 640px) {
+    .astro-anim-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .astro-anim-controls {
+        justify-content: space-between;
+    }
+}

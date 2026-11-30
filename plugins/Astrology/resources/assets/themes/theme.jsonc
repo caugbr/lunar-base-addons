@@ -1,0 +1,250 @@
+{
+  // =========================================================================
+  // 1. METADADOS E CONTROLE DE ACESSO (lidos pelo ThemeManager / astrology:sync)
+  // =========================================================================
+  "name": "Clássico",                 // string (obrigatório) — nome exibido nos selects
+  "slug": "classic",                  // string (obrigatório) — deve bater com o nome da pasta
+  "version": "2.0",                   // string (opcional)
+  "author": "Lunar Base",             // string (opcional)
+  "description": "Tema padrão.",      // string (opcional)
+  "owner": null,                      // int|null (opcional) — ID do usuário dono se privado; null/omitido = público
+
+  // =========================================================================
+  // 2. CANVAS DA PRANCHA SVG
+  // =========================================================================
+  "canvas": {
+    "viewBoxWidth": 1000,             // int (padrão: 1000) — largura do viewBox
+    "viewBoxHeight": 1414,            // int (padrão: 1414) — altura do viewBox (A4 vertical)
+    "backgroundColor": "#ffffff"      // string (padrão: "#ffffff") — cor sólida de fundo ou "transparent"
+  },
+
+  // =========================================================================
+  // 3. MÓDULOS OPCIONAIS DA PRANCHA
+  // =========================================================================
+  "modules": {
+    "chartInfo": true,                // bool (padrão: false) — exibe dados do mapa no cabeçalho
+    "logo": true,                     // bool (padrão: false) — exibe assets.logo no cabeçalho
+    "footerText": false               // bool (padrão: false) — exibe layout.footer na base
+  },
+
+  // =========================================================================
+  // 4. POSICIONAMENTO E BOXES DE LAYOUT
+  // =========================================================================
+  "layout": {
+    // Apenas a imagem base (assets.base) é redimensionada; os demais elementos operam 1:1 no viewBox
+    "wheel": {
+      "centerX": 500,                 // float (padrão: viewBoxWidth / 2) — centro X da mandala
+      "centerY": 530,                 // float (padrão: 530) — centro Y da mandala
+      "width": 850,                   // float (opcional) — largura real da imagem base (ou usa size / padrão 80%)
+      "height": 850,                  // float (opcional) — altura real da imagem base (ou usa size / padrão 80%)
+      "size": 850,                    // float (opcional) — atalho quadrado se width/height forem omitidos
+      "margin": 75,                   // float (opcional) — calcula min(vbW, vbH) - 2*margin se width/height/size omitidos
+      "scale": 1                      // float (legado/opcional) — usado só se width/height/size/margin forem omitidos (1000 * scale)
+    },
+
+    // Dados do mapa no cabeçalho (quando modules.chartInfo = true)
+    // Fallbacks legados ainda aceitos no root de layout: infoX, infoY, infoAlign
+    "chartInfo": {
+      "x": 50,                        // float ou "%" (padrão: 50)
+      "y": 45,                        // float (padrão: 45) — linha de base do título
+      "align": "left",                // "left"|"start" | "center"|"middle" | "right"|"end" (padrão: "left")
+      "fontSize": 16,                 // float (padrão: 16) — linhas 2 e 3 escalam para 0.65 * fontSize
+      "color": "#1e293b"              // string (padrão: "#1e293b")
+    },
+
+    // Logotipo no cabeçalho (quando modules.logo = true e assets.logo definido)
+    "logo": {
+      "x": 770,                       // float, "center" ou "%" (padrão: 770)
+      "y": 35,                        // float ou "%" (padrão: 35)
+      "yFrom": "top",                 // "top" | "bottom" (padrão: "top")
+      "width": 180,                   // float (padrão: 180)
+      "height": 75,                   // float (padrão: 75)
+      "align": "default"              // "default" | "left"|"start" | "center"|"middle" | "right"|"end"
+    },
+
+    // Rodapé (quando modules.footerText = true)
+    "footer": {
+      "text": "Lunar Base Astrology", // string (padrão: "Lunar Base Astrology")
+      "fontSize": 12,                 // float (padrão: 12)
+      "color": "#94a3b8",             // string (padrão: "#94a3b8")
+      "bottomDistance": 52            // float (padrão: 52) — Y = viewBoxHeight - bottomDistance
+    },
+
+    // Grade triangular de aspectos (defina false para ocultar)
+    "aspectGrid": {
+      "x": 50,                        // float (padrão: 50)
+      "y": 990,                       // float (padrão: 990)
+      "cellSize": 24,                 // float (padrão: 24)
+      "summaryWidth": 170,            // float (padrão: 170) — largura da coluna esquerda com as posições
+      "borderColor": "#94a3b8",       // string (padrão: herda houses.color ou "#94a3b8")
+      "backgroundColor": "none",      // string (padrão: "none") — fundo das células de aspecto
+      "headerBackgroundColor": "none",// string (padrão: herda backgroundColor) — fundo da coluna de resumo
+      "diagonalBackgroundColor": "none", // string (padrão: herda headerBackgroundColor) — fundo da diagonal
+      "headerTextColor": "#334155",   // string (padrão: herda textColor) — cor dos rótulos do resumo/diagonal
+      "textColor": "#334155",         // string (padrão: "#334155")
+      "mutedTextColor": "#64748b"     // string (padrão: "#64748b") — graus, minutos, casas e orbes
+    },
+
+    // Matriz 4x3 de Elementos e Qualidades (defina false para ocultar)
+    "elementsQualities": {
+      "x": 620,                       // float (padrão: 620)
+      "y": 990,                       // float (padrão: 990)
+      "borderColor": "#94a3b8",       // string (padrão: herda houses.color ou "#94a3b8")
+      "backgroundColor": "none",      // string (padrão: "none") — fundo geral da tabela
+      "headerBackgroundColor": "none",// string (padrão: "none") — fundo da linha de cabeçalho (CAR/FIX/MUT)
+      "headerTextColor": "#334155",   // string (padrão: herda textColor)
+      "rowHeaderBackgroundColor": "none", // string (padrão: "none") — fundo da coluna esquerda (FOG/TER/AR/ÁGU)
+      "rowHeaderTextColor": "#334155",// string (padrão: herda headerTextColor)
+      "textColor": "#334155"          // string (padrão: "#334155")
+    }
+  },
+
+  // =========================================================================
+  // 5. ATIVOS ESTÁTICOS (caminhos relativos à pasta do tema)
+  // =========================================================================
+  "assets": {
+    "background": null,               // string|null (padrão: null) — imagem de fundo em 0,0 com viewBoxWidth x viewBoxHeight
+    "base": "base.svg",               // string (padrão: "base.svg") — arte estrutural da mandala
+    "logo": "logo.jpg",               // string|null (padrão: null)
+    "planetsDir": "planets/",         // string (padrão: "planets/")
+    "signsDir": "signs/",             // string (padrão: "signs/")
+    "extension": "svg"                // "svg" | "png" | "jpg" | "webp" (padrão: "svg")
+  },
+
+  // =========================================================================
+  // 6. TIPOGRAFIA
+  // =========================================================================
+  "typography": {
+    "googleFontsUrl": null,           // string|null — CSS importado via @import no <defs> do SVG
+    "fontFamily": "sans-serif",       // string (padrão: "sans-serif") — fonte principal (body)
+    "headingFontFamily": "sans-serif",// string (padrão: igual a fontFamily) — título do cabeçalho e marcadores de eixos
+    "monoFontFamily": "monospace"     // string (padrão: "monospace") — graus/orbes na grade de aspectos
+  },
+
+  // =========================================================================
+  // 7. FAIXAS DINÂMICAS DE COR (giram conforme o Ascendente)
+  // =========================================================================
+  "bands": [
+    {
+      "name": "sign_segments",        // string — usado em mensagens de erro caso colors tenha contagem inválida
+      "innerRadius": 311,             // float (> 0)
+      "outerRadius": 381,             // float (> innerRadius)
+      "opacity": 1.0,                 // float 0.0..1.0 (padrão: 1.0)
+      "eclipticOffset": 0.0,          // float em graus (padrão: 0.0; 0 = 0° Áries)
+      "colors": ["#f87171"]           // array com EXATAMENTE 1, 2, 3, 4, 6, 12 ou 36 cores
+    }
+  ],
+
+  // =========================================================================
+  // 8. SIGNOS E RAIOS GEOMÉTRICOS (em unidades 1:1 a partir de centerX, centerY)
+  // =========================================================================
+  "signs": {
+    "alignToCenter": false            // bool (padrão: false) — rotaciona os signos apontando para o centro
+  },
+
+  "radii": {
+    "signsDistance": 390,             // float (padrão: 390) — raio dos glifos dos signos
+    "ticksDistance": 325,             // float (padrão: 325) — raio externo dos tracinhos exatos dos planetas
+    "ticksLength": 8,                 // float (padrão: 8) — comprimento do traço (ticksDistance - ticksLength .. ticksDistance)
+    "planetsDistance": 290,           // float (padrão: 290) — raio da órbita dos planetas
+    "housesInnerRadius": 145,         // float (padrão: 145) — início das cúspides (números das casas ficam em +18)
+    "housesOuterRadius": 340,         // float (padrão: 340) — fim das cúspides (graus das cúspides ficam em -12)
+    "aspectsInnerRadius": 144         // float (padrão: 144) — raio onde conectam as linhas de aspectos
+  },
+
+  // =========================================================================
+  // 9. CASAS ASTROLÓGICAS
+  // =========================================================================
+  "houses": {
+    "showLines": true,                // bool (padrão: false se omitido)
+    "strokeWidth": 1.0,               // float (padrão: 1.0) — espessura das casas intermediárias
+    "axisStrokeWidth": 2.0,           // float (padrão: 2.0) — espessura das casas 1, 4, 7 e 10
+    "color": "#475569",               // string (padrão: "#475569") — também serve de fallback para borderColor das grades
+    "axisColor": "#38bdf8",           // string (padrão: "#38bdf8") — cor das casas 1, 4, 7 e 10
+    "showNumbers": true,              // bool (padrão: false se omitido) — números 1..12
+    "numberColor": "#64748b",         // string (padrão: "#64748b")
+    "numberSize": 10.5,               // float (padrão: 10.5)
+    "degSize": 8.5                    // float (padrão: 8.5) — graus das cúspides
+  },
+
+  // =========================================================================
+  // 10. MARCADORES DOS EIXOS (ASC, DSC, MC, FC)
+  // =========================================================================
+  "axes": {
+    "showMarkers": false,             // bool (padrão: false)
+    "distance": 468,                  // float (padrão: 468) — raio onde o rótulo/imagem é posicionado
+    "mode": "auto",                   // "auto" | "image" | "text" (padrão: "auto")
+    "imageWidth": 28,                 // float (padrão: 28) — largura quando usar images.*
+    "imageHeight": 28,                // float (padrão: 28) — altura quando usar images.*
+    "fontSize": 11,                   // float (padrão: 11)
+    "fontWeight": "bold",             // string (padrão: "bold")
+    "color": "#38bdf8",               // string (padrão: herda houses.axisColor ou "#0284c7")
+    "showTicks": false,               // bool (padrão: false) — desenha tracinho exato na direção do eixo
+    "ticksInnerRadius": 448,          // float (padrão: distance - 20)
+    "ticksOuterRadius": 456,          // float (padrão: distance - 12)
+    "tickColor": "#38bdf8",           // string (padrão: herda axes.color)
+    "tickStrokeWidth": 2.0,           // float (padrão: 2.0)
+    "labels": {
+      "asc": "ASC",                   // string|null — null ou "" oculta o eixo se não houver imagem
+      "dsc": "DSC",
+      "mc": "MC",
+      "ic": "FC"
+    },
+    "images": {                       // caminhos relativos à pasta do tema (substituem o texto em mode "auto"/"image")
+      "asc": null,
+      "dsc": null,
+      "mc": null,
+      "ic": null
+    }
+  },
+
+  // =========================================================================
+  // 11. PLANETAS, RÉGUA DE TICKS E DIMENSÕES
+  // =========================================================================
+  "planets": {
+    "showDegrees": true,              // bool (padrão: true) — exibe graus e minutos junto ao planeta
+    "showRetrograde": true            // bool (padrão: true) — exibe "R" vermelho nos retrógrados
+  },
+
+  "ticks": {
+    "color": "#0284c7",               // string (padrão: "#0284c7") — cor do tracinho exato do planeta
+    "strokeWidth": 1.5,               // float (padrão: 1.5) — espessura do tracinho exato
+    "guideColor": "#94a3b8",          // string (padrão: "#94a3b8") — cor da linha-guia quando há desvio anti-colisão
+    "guideWidth": 0.75,               // float (padrão: 0.75)
+    "guideDash": "2,2"                // string (padrão: "2,2") — stroke-dasharray da linha-guia
+  },
+
+  "dimensions": {
+    "signWidth": 48,                  // float (padrão: 48)
+    "signHeight": 48,                 // float (padrão: 48)
+    "planetWidth": 38,                // float (padrão: 38)
+    "planetHeight": 38,               // float (padrão: 38)
+    "planetDegreeFontSize": 14,       // float (padrão: 14) — minutos usam max(6.5, planetDegreeFontSize - 2)
+    "planetDegreeOffset": 30,         // float (padrão: planetHeight/2 + planetDegreeFontSize/2 + 4)
+    "degreeMinuteSpace": 4,           // float (padrão: 4) — distância radial entre grau e minuto
+    "retrogradeFontSize": 10,         // float (padrão: 10)
+    "retrogradeRightGap": 8,          // float (padrão: 8) — deslocamento X do "R" a partir do centro do planeta
+    "retrogradeTopGap": -10           // float (padrão: -10) — deslocamento Y do "R" a partir do centro do planeta
+  },
+
+  // =========================================================================
+  // 12. ASPECTOS
+  // =========================================================================
+  "aspects": {
+    "showLines": true,                // bool (padrão: false se omitido)
+    "showAngleLines": true,           // bool (padrão: true) — desenha aspectos envolvendo ângulos (ASC/MC/DSC/IC)
+    "showNodeLines": true,            // bool (padrão: true) — desenha aspectos envolvendo nodos lunares
+    "strokeWidth": 1.5,               // float (obrigatório quando showLines = true; não possui ?? fallback no builder)
+    "colors": {
+      "conjunction": "#38bdf8",
+      "opposition": "#ef4444",
+      "trine": "#10b981",
+      "square": "#f87171",
+      "sextile": "#60a5fa",
+      "quincunx": "#a855f7",
+      "semisquare": "#fb923c",
+      "sesquiquadrate": "#fb923c",
+      "semisextile": "#94a3b8"
+    }
+  }
+}

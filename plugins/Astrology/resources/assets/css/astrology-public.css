@@ -295,7 +295,13 @@
 
 .astro-calc-card .info-title {
     display: none;
-    font-size: 1.2em;
+    font-size: 1em;
+    color: #8A87A8;
+}
+
+.astro-calc .info {
+    text-align: center;
+    margin: var(--space-md, 1rem) auto 0;
 }
 
 .astro-calc-tabs .astro-tabs-toggle .expand {
@@ -485,7 +491,7 @@
 /* Botões */
 .astro-calc-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     margin-top: var(--space-xs, 0.5rem);
 }
 
@@ -576,8 +582,7 @@
 }
 
 .astro-calc-big3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
     gap: var(--space-sm, 0.75rem);
     margin-bottom: var(--space-lg, 1.5rem);
 }
@@ -587,6 +592,8 @@
     border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
     border-radius: var(--radius-md, 10px);
     padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+    flex-shrink: 0;
+    flex-grow: 1;
 }
 
 .astro-calc-big3-label {
@@ -753,7 +760,7 @@ span.astrology-position-inline img {
 .astro-calc .astrology-sign-img,
 .astro-calc .astrology-pos-icon,
 .astro-calc .aspect-point-img {
-    background: rgba(255, 255, 255, 0.88);
+    background: #aaaaaa;
     border-radius: 4px;
     padding: 1px;
     width: 24px;

@@ -19,7 +19,7 @@
         $after = trim(substr($value, $offset + $length));
         $signData = \Plugins\Astrology\Services\ThemeManager::getSignData($signName, $theme);
     @endphp
-    <span class="astrology-position-inline" title="{{ astro_pos_pt($value) }}">
+    <span class="astrology-position-inline" title="{{ astro_pos($value) }}">
         @if($before)<span class="astrology-pos-deg">{{ $before }}</span>@endif
         <span class="astrology-pos-symbol">
             @if($signData['iconUri'])

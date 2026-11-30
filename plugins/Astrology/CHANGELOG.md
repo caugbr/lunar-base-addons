@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.0] 2026-11-29
+
+### Added
+- Adicionados os hooks 'astrology.public_before_mandala' e 'astrology.public_after_mandala'
+
+## [1.3.0] 2026-11-28
+
+### Added
+- Suporte multi-idioma no `AstrologyTranslator` via `lang/{locale}/terms.php` (`pt_BR` e `en`), com cache estático e fallback automático usando `app()->getLocale()` / `app.fallback_locale`.
+- Helpers `astro_t()` e `astro_pos()` substituindo `astro_pt()` e `astro_pos_pt()` nas views.
+- Trait `HasAstrologyCatalog` centralizando signos, unicodes, pontos participantes, elementos e qualidades com tradução e abreviações dinâmicas (`getParticipatingPoints()`, `getElements()`, `getQualities()`).
+
+### Changed
+- `ThemeManager::getTheme()` e `getBiwheelTheme()` passam a ler e cachear apenas a pasta do `slug` solicitado, sem varrer todos os temas do disco (com limpeza individual em `clearCache()`).
+- `AspectGridSvgBuilder`, `ElementsQualitiesSvgBuilder`, `CrossAspectGridSvgBuilder` e `AspectGridService` migrados para `HasAstrologyCatalog`, respeitando `assets.extension` do tema atual nos ícones de planetas.
+- Rotas públicas `calculadora` e `calculadora/clock` ajustadas para `throttle:12,1` e sem `ValidateCsrfToken`, evitando erros `419` por sessão expirada.
+
 ## [1.2.0] 2026-11-25
 
 ### Added

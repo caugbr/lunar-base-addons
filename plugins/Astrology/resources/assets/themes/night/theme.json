@@ -20,7 +20,7 @@
   "layout": {
     "wheel": {
       "centerX": 500,
-      "centerY": 640,
+      "centerY": 590,
       "width": 720,
       "height": 720
     },
@@ -74,6 +74,14 @@
     }
   },
 
+  "ticks": {
+    "color": "#ffffff",
+    "strokeWidth": 1.5,
+    "guideColor": "#ffffff",
+    "guideWidth": 0.75,
+    "guideDash": "2,2"
+  },
+
   "signs": {
     "alignToCenter": true
   },
@@ -112,9 +120,9 @@
 
   "radii": {
     "signsDistance": 295,
-    "ticksDistance": 243,
+    "ticksDistance": 248,
     "ticksLength": 6,
-    "planetsDistance": 216,
+    "planetsDistance": 218,
     "housesInnerRadius": 144,
     "housesOuterRadius": 378,
     "aspectsInnerRadius": 144

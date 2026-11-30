@@ -78,14 +78,14 @@ class AstrologyServiceProvider extends ServiceProvider
         $menuSet = config('pluginSettings.Astrology.menuSet', 1);
 
         \App\Support\AdminMenu::add([
-            'label'      => 'Mapas Astrais',
-            'icon'       => 'compass',
+            'label'      => 'Mapa Astral',
+            'icon'       => 'circle-dot',
             'route'      => 'admin.astrology.charts.index',
             'active'     => 'admin.astrology.*',
             'permission' => 'manage-pages',
         ], $menuAfterItem, $menuSet);
 
-        \App\Support\AdminMenu::addSubItem('Mapas Astrais', [
+        \App\Support\AdminMenu::addSubItem('Mapa Astral', [
             'label'  => 'Novo Mapa',
             'icon'   => 'circle-plus',
             'route'  => 'admin.astrology.charts.create',

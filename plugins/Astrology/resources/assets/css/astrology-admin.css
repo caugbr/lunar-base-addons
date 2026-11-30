@@ -26,6 +26,10 @@
     margin-bottom: 12px;
 }
 
+.astrology-section-header h3 {
+    margin: 0;
+}
+
 /* 2. Cards de Resumo */
 .astrology-summary-card {
     background: var(--color-bg-dark, #12152b);
@@ -92,9 +96,14 @@
     color: #f59e0b;
 }
 
+.right-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
 /* 4. Seletor de Temas */
 .astrology-theme-picker {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
 }

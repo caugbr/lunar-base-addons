@@ -1,7 +1,7 @@
 {
     "name": "Astrology",
     "description": "Gerenciamento e renderização de mapas astrológicos (mapas simples e sobreposição de mapas), com suporte a temas personalizados.",
-    "version": "1.2.0",
+    "version": "1.4.0",
     "provider": "Plugins\\Astrology\\AstrologyServiceProvider",
     "configurable": {
         "menuAfterItem": {

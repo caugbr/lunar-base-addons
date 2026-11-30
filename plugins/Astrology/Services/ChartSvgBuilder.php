@@ -199,6 +199,14 @@ class ChartSvgBuilder
 
         $svg .= "</svg>";
 
+        if (function_exists('applyFilters')) {
+            $svg = applyFilters('astrology_chart_svg', $svg, [
+                'type'  => 'single',
+                'chart' => $chart,
+                'theme' => $theme,
+            ]);
+        }
+
         return $svg;
     }
 
@@ -332,6 +340,7 @@ class ChartSvgBuilder
 
         $showAngleLines = (bool) ($theme['aspects']['showAngleLines'] ?? true);
         $showNodeLines = (bool) ($theme['aspects']['showNodeLines'] ?? true);
+        $strokeWidth = (float) ($theme['aspects']['strokeWidth'] ?? 1.4);
 
         $angleKeys = array_keys($angles);
         $nodeKeys = ['North Node', 'South Node', 'True Node', 'mean Node'];
@@ -379,7 +388,7 @@ class ChartSvgBuilder
             );
 
             $lines .= "    <line x1=\"{$pt1['x']}\" y1=\"{$pt1['y']}\" x2=\"{$pt2['x']}\" y2=\"{$pt2['y']}\" "
-                   . "stroke=\"{$color}\" stroke-width=\"{$theme['aspects']['strokeWidth']}\" "
+                   . "stroke=\"{$color}\" stroke-width=\"{$strokeWidth}\" "
                    . "stroke-opacity=\"{$opacity}\" {$dash}>\n";
             $lines .= "      <title>{$escapedAspectTitle}</title>\n";
             $lines .= "    </line>\n";
@@ -454,6 +463,9 @@ class ChartSvgBuilder
             $exactAngle = $item['exactAngle'];
             $renderAngle = $item['renderAngle'];
 
+            $cleanName = strtolower(str_replace(' ', '_', $name));
+            $escapedPoint = htmlspecialchars($cleanName, ENT_QUOTES | ENT_XML1, 'UTF-8');
+
             $tickInner = $this->polarToCartesian($exactAngle, $ticksInnerR, $cx, $cy);
             $tickOuter = $this->polarToCartesian($exactAngle, $ticksOuterR, $cx, $cy);
 
@@ -462,7 +474,7 @@ class ChartSvgBuilder
 
             $escapedExactTitle = htmlspecialchars("{$namePt}: {$formattedPos} (Posição Exata)", ENT_QUOTES | ENT_XML1, 'UTF-8');
 
-            $output .= "    <line x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$tickOuter['x']}\" y2=\"{$tickOuter['y']}\" "
+            $output .= "    <line data-point=\"{$escapedPoint}\" data-role=\"tick\" x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$tickOuter['x']}\" y2=\"{$tickOuter['y']}\" "
                     . "stroke=\"{$tickColor}\" stroke-width=\"{$tickWidth}\">\n";
             $output .= "      <title>{$escapedExactTitle}</title>\n";
             $output .= "    </line>\n";
@@ -470,13 +482,12 @@ class ChartSvgBuilder
             $angleDisplacement = abs(fmod($renderAngle - $exactAngle + 540.0, 360.0) - 180.0);
             if ($angleDisplacement > 0.8) {
                 $symEdge = $this->polarToCartesian($renderAngle, $baseRadius + 14, $cx, $cy);
-                $output .= "    <line x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$symEdge['x']}\" y2=\"{$symEdge['y']}\" "
+                $output .= "    <line data-point=\"{$escapedPoint}\" data-role=\"guide\" x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$symEdge['x']}\" y2=\"{$symEdge['y']}\" "
                         . "stroke=\"{$guideColor}\" stroke-width=\"{$guideWidth}\" stroke-dasharray=\"{$guideDash}\" stroke-opacity=\"0.6\" />\n";
             }
 
             $pos = $this->polarToCartesian($renderAngle, $baseRadius, $cx, $cy);
 
-            $cleanName = strtolower(str_replace(' ', '_', $name));
             $iconFile = $themeDir . '/' . ($theme['assets']['planetsDir'] ?? 'planets/') . $cleanName . '.' . $ext;
             $iconDataUri = self::fileToDataUri($iconFile);
 
@@ -488,7 +499,7 @@ class ChartSvgBuilder
             $rxRight = (float) ($theme['dimensions']['retrogradeRightGap'] ?? 8);
             $rxTop = (float) ($theme['dimensions']['retrogradeTopGap'] ?? -10);
 
-            $output .= "    <g transform=\"translate({$pos['x']}, {$pos['y']})\">\n";
+            $output .= "    <g data-point=\"{$escapedPoint}\" data-role=\"glyph\" transform=\"translate({$pos['x']}, {$pos['y']})\">\n";
             $output .= "      <title>{$escapedTitle}</title>\n";
 
             if ($iconDataUri) {
@@ -502,7 +513,7 @@ class ChartSvgBuilder
             }
 
             if ($showRetrograde && !empty($p['is_retrograde'])) {
-                $output .= "      <text x=\"{$rxRight}\" y=\"{$rxTop}\" font-size=\"{$rxFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"bold\" fill=\"#ef4444\">R</text>\n";
+                $output .= "      <text data-role=\"retro\" x=\"{$rxRight}\" y=\"{$rxTop}\" font-size=\"{$rxFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"bold\" fill=\"#ef4444\">R</text>\n";
             }
             $output .= "    </g>\n";
 
@@ -513,12 +524,12 @@ class ChartSvgBuilder
                 $escapedDegOnly = htmlspecialchars($item['degOnly'], ENT_QUOTES | ENT_XML1, 'UTF-8');
                 $escapedMinOnly = htmlspecialchars($item['minOnly'], ENT_QUOTES | ENT_XML1, 'UTF-8');
 
-                $output .= "    <text x=\"{$degPos['x']}\" y=\"{$degPos['y']}\" "
+                $output .= "    <text data-point=\"{$escapedPoint}\" data-role=\"deg\" x=\"{$degPos['x']}\" y=\"{$degPos['y']}\" "
                         . "font-size=\"{$degFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"600\" fill=\"#334155\" text-anchor=\"middle\" dominant-baseline=\"central\">\n";
                 $output .= "      {$escapedDegOnly}\n";
                 $output .= "    </text>\n";
 
-                $output .= "    <text x=\"{$minPos['x']}\" y=\"{$minPos['y']}\" "
+                $output .= "    <text data-point=\"{$escapedPoint}\" data-role=\"min\" x=\"{$minPos['x']}\" y=\"{$minPos['y']}\" "
                         . "font-size=\"{$minFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"500\" fill=\"#64748b\" text-anchor=\"middle\" dominant-baseline=\"central\">\n";
                 $output .= "      {$escapedMinOnly}\n";
                 $output .= "    </text>\n";

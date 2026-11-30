@@ -6,6 +6,14 @@
     $hasTransitCoordsErrors = $errors->hasAny(['transit_latitude', 'transit_longitude', 'transit_timezone']);
     $hasSrCoordsErrors = $errors->hasAny(['sr_latitude', 'sr_longitude', 'sr_timezone']);
     $hasP2CoordsErrors = $errors->hasAny(['p2_latitude', 'p2_longitude', 'p2_timezone']);
+
+    $typeName = [
+        'natal' => 'mapa natal',
+        'transit' => 'trânsitos',
+        'solar_return' => 'revolução solar',
+        'sinastry' => 'sinastria',
+        'sky_now' => 'relógio astrológico'
+    ];
 @endphp
 
 @once
@@ -68,6 +76,7 @@
                     Céu Agora
                 </button>
                 <div class="info-title">
+                    Visualizando <strong>{{ $typeName[$activeMode] }}</strong>.
                     Expanda este box para modificar as opções de cálculo.
                 </div>
             </div>
@@ -169,45 +178,6 @@
                             <option value="equal" {{ $curHsys === 'equal' ? 'selected' : '' }}>Casas Iguais</option>
                         </select>
                     </div>
-
-                    @if(count($availableThemes) > 1)
-                        @php
-                            $curTheme = old('theme', $inputs['theme']);
-                            $privateThemes = array_filter($availableThemes, fn ($t) => !empty($t['owner']));
-                            $publicThemes  = array_filter($availableThemes, fn ($t) => empty($t['owner']));
-                            $isAdmin = auth()->user()?->role === 'admin';
-                        @endphp
-
-                        <div class="astro-calc-field">
-                            <label for="astro_theme">Estilo visual da mandala</label>
-                            <select id="astro_theme" name="theme" class="astro-calc-input">
-                                @if(!empty($privateThemes))
-                                    <optgroup label="{{ $isAdmin ? 'Temas Privados' : 'Seus temas exclusivos' }}">
-                                        @foreach($privateThemes as $tSlug => $tData)
-                                            <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
-                                                {{ $tData['name'] ?? ucfirst($tSlug) }}@if($isAdmin && !empty($tData['owner_name'])) ({{ $tData['owner_name'] }})@elseif($isAdmin) (#{{ $tData['owner'] }})@endif
-                                            </option>
-                                        @endforeach
-                                    </optgroup>
-                                    <optgroup label="Temas Públicos">
-                                        @foreach($publicThemes as $tSlug => $tData)
-                                            <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
-                                                {{ $tData['name'] ?? ucfirst($tSlug) }}
-                                            </option>
-                                        @endforeach
-                                    </optgroup>
-                                @else
-                                    @foreach($publicThemes as $tSlug => $tData)
-                                        <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
-                                            {{ $tData['name'] ?? ucfirst($tSlug) }}
-                                        </option>
-                                    @endforeach
-                                @endif
-                            </select>
-                        </div>
-                    @else
-                        <input type="hidden" name="theme" value="{{ old('theme', $inputs['theme']) }}">
-                    @endif
                 </div>
             </details>
         </section>
@@ -418,12 +388,47 @@
             </p>
         </section>
 
-        {{-- <div class="astro-calc-actions">
-            <button type="submit" class="astro-calc-btn-primary">
-                Calcular mapa
-            </button>
-        </div> --}}
         <div class="astro-calc-actions">
+            @if(count($availableThemes) > 1)
+                @php
+                    $curTheme = old('theme', $inputs['theme']);
+                    $privateThemes = array_filter($availableThemes, fn ($t) => !empty($t['owner']));
+                    $publicThemes  = array_filter($availableThemes, fn ($t) => empty($t['owner']));
+                    $isAdmin = auth()->user()?->role === 'admin';
+                @endphp
+
+                <div class="astro-calc-field">
+                    <label for="astro_theme">
+                        Estilo visual da mandala
+                        <select id="astro_theme" name="theme" class="astro-calc-input" style="width: auto; margin-left: 1rem;">
+                            @if(!empty($privateThemes))
+                                <optgroup label="{{ $isAdmin ? 'Temas Privados' : 'Seus temas exclusivos' }}">
+                                    @foreach($privateThemes as $tSlug => $tData)
+                                        <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
+                                            {{ $tData['name'] ?? ucfirst($tSlug) }}@if($isAdmin && !empty($tData['owner_name'])) ({{ $tData['owner_name'] }})@elseif($isAdmin) (#{{ $tData['owner'] }})@endif
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                                <optgroup label="Temas Públicos">
+                                    @foreach($publicThemes as $tSlug => $tData)
+                                        <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
+                                            {{ $tData['name'] ?? ucfirst($tSlug) }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @else
+                                @foreach($publicThemes as $tSlug => $tData)
+                                    <option value="{{ $tSlug }}" {{ $curTheme === $tSlug ? 'selected' : '' }}>
+                                        {{ $tData['name'] ?? ucfirst($tSlug) }}
+                                    </option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </label>
+                </div>
+            @else
+                <input type="hidden" name="theme" value="{{ old('theme', $inputs['theme']) }}">
+            @endif
             <button type="submit" class="astro-calc-btn-primary" id="astro_submit_btn">
                 {{ $activeMode === 'sky_now' ? 'Ver Céu de Agora' : 'Calcular mapa' }}
             </button>
@@ -516,10 +521,30 @@
                 </div>
             @endif
 
+            <x-hook
+                name="astrology.public_before_mandala"
+                :params="[
+                    'result' => $result,
+                    'inputs' => $inputs,
+                    'resultToken' => $resultToken,
+                ]"
+                desc="Ponto de inserção acima da mandala na calculadora astrológica"
+            />
+
             {{-- 1º Bloco Visual: Mandala SVG --}}
             <div class="astro-calc-mandala-box">
                 {!! $result['svg'] !!}
             </div>
+
+            <x-hook
+                name="astrology.public_after_mandala"
+                :params="[
+                    'result' => $result,
+                    'inputs' => $inputs,
+                    'resultToken' => $resultToken,
+                ]"
+                desc="Ponto de inserção abaixo da mandala na calculadora astrológica"
+            />
 
             @php
             $message = config('pluginSettings.Astrology.chartMessage', null);
@@ -552,7 +577,7 @@
                                     @foreach($displayChart->planets as $pName => $pData)
                                         <tr>
                                             <td>
-                                                <strong>{{ astro_pt($pName) }}</strong>
+                                                <strong>{{ astro_t($pName) }}</strong>
                                                 @if(!empty($pData['is_retrograde']))
                                                     <span class="astro-calc-retro" title="Retrógrado">R</span>
                                                 @endif
@@ -582,7 +607,7 @@
                                 <tbody>
                                     @foreach($displayChart->angles as $angName => $angData)
                                         <tr>
-                                            <td><strong>{{ astro_pt($angName) }}</strong></td>
+                                            <td><strong>{{ astro_t($angName) }}</strong></td>
                                             <td><x-astrology-position :value="$angData['formatted']" :theme="$result['theme']" /></td>
                                         </tr>
                                     @endforeach
@@ -627,7 +652,7 @@
                                         @php $overlayHouse = $result['house_overlays'][$pName] ?? null; @endphp
                                         <tr>
                                             <td>
-                                                <strong>{{ astro_pt($pName) }}</strong>
+                                                <strong>{{ astro_t($pName) }}</strong>
                                                 @if(!empty($pData['is_retrograde']))
                                                     <span class="astro-calc-retro" title="Retrógrado">R</span>
                                                 @endif
@@ -661,7 +686,7 @@
                                             @php $overlayHouse = $result['house_overlays'][$pName] ?? null; @endphp
                                             <tr>
                                                 <td>
-                                                    <strong>{{ astro_pt($pName) }}</strong>
+                                                    <strong>{{ astro_t($pName) }}</strong>
                                                     @if(!empty($pData['is_retrograde']))
                                                         <span class="astro-calc-retro" title="Retrógrado">R</span>
                                                     @endif
@@ -693,7 +718,7 @@
                                             @php $reverseHouse = $result['reverse_house_overlays'][$pName] ?? null; @endphp
                                             <tr>
                                                 <td>
-                                                    <strong>{{ astro_pt($pName) }}</strong>
+                                                    <strong>{{ astro_t($pName) }}</strong>
                                                     @if(!empty($pData['is_retrograde']))
                                                         <span class="astro-calc-retro" title="Retrógrado">R</span>
                                                     @endif
@@ -721,6 +746,9 @@
                 @endif
             @endif
         </section>
+        <div class="info">
+            Cálculos realizados através da <a href="https://www.astro.com/swisseph/swepha_e.htm" target="_blank">Swiss Ephemeris</a>
+        </div>
     @endif
 </div>
 

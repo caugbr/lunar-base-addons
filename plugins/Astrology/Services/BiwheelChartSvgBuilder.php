@@ -145,6 +145,14 @@ class BiwheelChartSvgBuilder
 
         $svg .= "</svg>";
 
+        if (function_exists('applyFilters')) {
+            $svg = applyFilters('astrology_chart_svg', $svg, [
+                'type'    => 'biwheel',
+                'biwheel' => $data,
+                'theme'   => $theme,
+            ]);
+        }
+
         return $svg;
     }
 
@@ -474,6 +482,7 @@ class BiwheelChartSvgBuilder
         $items = $this->resolveAngularCollisions($items, $minSeparation);
 
         $ringLabel = $ringKey === 'outer' ? 'Externo' : 'Interno';
+        $escapedRing = htmlspecialchars($ringKey, ENT_QUOTES | ENT_XML1, 'UTF-8');
         $output = '';
 
         foreach ($items as $item) {
@@ -481,6 +490,9 @@ class BiwheelChartSvgBuilder
             $p = $item['data'];
             $exactAngle = $item['exactAngle'];
             $renderAngle = $item['renderAngle'];
+
+            $cleanName = strtolower(str_replace(' ', '_', $name));
+            $escapedPoint = htmlspecialchars($cleanName, ENT_QUOTES | ENT_XML1, 'UTF-8');
 
             $tickInner = $this->polarToCartesian($exactAngle, $ticksInnerR, $cx, $cy);
             $tickOuter = $this->polarToCartesian($exactAngle, $ticksOuterR, $cx, $cy);
@@ -494,7 +506,7 @@ class BiwheelChartSvgBuilder
                 'UTF-8'
             );
 
-            $output .= "    <line x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$tickOuter['x']}\" y2=\"{$tickOuter['y']}\" "
+            $output .= "    <line data-ring=\"{$escapedRing}\" data-point=\"{$escapedPoint}\" data-role=\"tick\" x1=\"{$tickInner['x']}\" y1=\"{$tickInner['y']}\" x2=\"{$tickOuter['x']}\" y2=\"{$tickOuter['y']}\" "
                     . "stroke=\"{$tickColor}\" stroke-width=\"{$tickWidth}\">\n";
             $output .= "      <title>{$escapedExactTitle}</title>\n";
             $output .= "    </line>\n";
@@ -511,13 +523,12 @@ class BiwheelChartSvgBuilder
                     : ($baseRadius + $guideAnchorOffset);
 
                 $symEdge = $this->polarToCartesian($renderAngle, $guideTargetRadius, $cx, $cy);
-                $output .= "    <line x1=\"{$tickStart['x']}\" y1=\"{$tickStart['y']}\" x2=\"{$symEdge['x']}\" y2=\"{$symEdge['y']}\" "
+                $output .= "    <line data-ring=\"{$escapedRing}\" data-point=\"{$escapedPoint}\" data-role=\"guide\" x1=\"{$tickStart['x']}\" y1=\"{$tickStart['y']}\" x2=\"{$symEdge['x']}\" y2=\"{$symEdge['y']}\" "
                         . "stroke=\"{$guideColor}\" stroke-width=\"{$guideWidth}\" stroke-dasharray=\"{$guideDash}\" stroke-opacity=\"0.6\" />\n";
             }
 
             $pos = $this->polarToCartesian($renderAngle, $baseRadius, $cx, $cy);
 
-            $cleanName = strtolower(str_replace(' ', '_', $name));
             $iconFile = $themeDir . '/' . ($theme['assets']['planetsDir'] ?? 'planets/') . $cleanName . '.' . $ext;
             $iconDataUri = ChartSvgBuilder::fileToDataUri($iconFile);
 
@@ -528,7 +539,7 @@ class BiwheelChartSvgBuilder
             $rxRight = (float) ($ringConfig['retrogradeRightGap'] ?? 8);
             $rxTop = (float) ($ringConfig['retrogradeTopGap'] ?? -10);
 
-            $output .= "    <g transform=\"translate({$pos['x']}, {$pos['y']})\">\n";
+            $output .= "    <g data-ring=\"{$escapedRing}\" data-point=\"{$escapedPoint}\" data-role=\"glyph\" transform=\"translate({$pos['x']}, {$pos['y']})\">\n";
             $output .= "      <title>{$escapedTitle}</title>\n";
 
             if ($iconDataUri) {
@@ -542,7 +553,7 @@ class BiwheelChartSvgBuilder
             }
 
             if ($showRetrograde && !empty($p['is_retrograde'])) {
-                $output .= "      <text x=\"{$rxRight}\" y=\"{$rxTop}\" font-size=\"{$rxFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"bold\" fill=\"#ef4444\">R</text>\n";
+                $output .= "      <text data-role=\"retro\" x=\"{$rxRight}\" y=\"{$rxTop}\" font-size=\"{$rxFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"bold\" fill=\"#ef4444\">R</text>\n";
             }
             $output .= "    </g>\n";
 
@@ -555,12 +566,12 @@ class BiwheelChartSvgBuilder
 
                 $degColor = $ringKey === 'outer' ? '#1e293b' : '#334155';
 
-                $output .= "    <text x=\"{$degPos['x']}\" y=\"{$degPos['y']}\" "
+                $output .= "    <text data-ring=\"{$escapedRing}\" data-point=\"{$escapedPoint}\" data-role=\"deg\" x=\"{$degPos['x']}\" y=\"{$degPos['y']}\" "
                         . "font-size=\"{$degFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"600\" fill=\"{$degColor}\" text-anchor=\"middle\" dominant-baseline=\"central\">\n";
                 $output .= "      {$escapedDegOnly}\n";
                 $output .= "    </text>\n";
 
-                $output .= "    <text x=\"{$minPos['x']}\" y=\"{$minPos['y']}\" "
+                $output .= "    <text data-ring=\"{$escapedRing}\" data-point=\"{$escapedPoint}\" data-role=\"min\" x=\"{$minPos['x']}\" y=\"{$minPos['y']}\" "
                         . "font-size=\"{$minFontSize}\" font-family=\"{$fonts['body']}\" font-weight=\"500\" fill=\"#64748b\" text-anchor=\"middle\" dominant-baseline=\"central\">\n";
                 $output .= "      {$escapedMinOnly}\n";
                 $output .= "    </text>\n";

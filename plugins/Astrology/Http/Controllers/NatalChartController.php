@@ -344,4 +344,23 @@ class NatalChartController extends Controller
 
         return [$displayChart, $solarReturnMeta];
     }
+
+    public function openInCalculator(Request $request, NatalChart $chart, PublicChartController $publicController)
+    {
+        if (!$chart->isCompleted()) {
+            return back()->with('error', 'Calcule o mapa natal antes de abrir na calculadora.');
+        }
+
+        $mode = in_array($request->query('mode'), ['natal', 'transit'], true)
+            ? $request->query('mode')
+            : 'natal';
+
+        try {
+            $token = $publicController->cacheFromSavedChart($chart, $mode, $request);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Não foi possível carregar o mapa na calculadora: ' . $e->getMessage());
+        }
+
+        return redirect()->route('astrology.calculator.index', ['r' => $token]);
+    }
 }

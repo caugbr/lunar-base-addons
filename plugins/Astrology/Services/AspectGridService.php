@@ -5,32 +5,11 @@ namespace Plugins\Astrology\Services;
 use Plugins\Astrology\DTOs\BiwheelChartData;
 use Plugins\Astrology\DTOs\ChartLayerData;
 use Plugins\Astrology\Models\NatalChart;
+use Plugins\Astrology\Services\Concerns\HasAstrologyCatalog;
 
 class AspectGridService
 {
-    protected array $canonicalOrder = [
-        'Sun'        => ['label' => 'Sol', 'glyph' => '☉', 'file' => 'sun.svg'],
-        'Moon'       => ['label' => 'Lua', 'glyph' => '☽', 'file' => 'moon.svg'],
-        'Mercury'    => ['label' => 'Mercúrio', 'glyph' => '☿', 'file' => 'mercury.svg'],
-        'Venus'      => ['label' => 'Vênus', 'glyph' => '♀', 'file' => 'venus.svg'],
-        'Mars'       => ['label' => 'Marte', 'glyph' => '♂', 'file' => 'mars.svg'],
-        'Jupiter'    => ['label' => 'Júpiter', 'glyph' => '♃', 'file' => 'jupiter.svg'],
-        'Saturn'     => ['label' => 'Saturno', 'glyph' => '♄', 'file' => 'saturn.svg'],
-        'Uranus'     => ['label' => 'Urano', 'glyph' => '♅', 'file' => 'uranus.svg'],
-        'Neptune'    => ['label' => 'Netuno', 'glyph' => '♆', 'file' => 'neptune.svg'],
-        'Pluto'      => ['label' => 'Plutão', 'glyph' => '♇', 'file' => 'pluto.svg'],
-        'North Node' => ['label' => 'Nodo Norte', 'glyph' => '☊', 'file' => 'north_node.svg'],
-        'Lilith'     => ['label' => 'Lilith', 'glyph' => '⚸', 'file' => 'lilith.svg'],
-        'Chiron'     => ['label' => 'Quíron', 'glyph' => '⚷', 'file' => 'chiron.svg'],
-        'Ascendant'  => ['label' => 'Ascendente', 'glyph' => 'AC', 'file' => null],
-        'MC'         => ['label' => 'Meio do Céu', 'glyph' => 'MC', 'file' => null],
-    ];
-
-    protected array $signNames = [
-        0 => 'Aries', 1 => 'Taurus', 2 => 'Gemini', 3 => 'Cancer',
-        4 => 'Leo', 5 => 'Virgo', 6 => 'Libra', 7 => 'Scorpio',
-        8 => 'Sagittarius', 9 => 'Capricorn', 10 => 'Aquarius', 11 => 'Pisces',
-    ];
+    use HasAstrologyCatalog;
 
     public function buildGridData(NatalChart $chart, string $themeSlug = 'classic'): array
     {
@@ -147,8 +126,9 @@ class AspectGridService
     ): array {
         $angleKeys = ['Ascendant', 'MC'];
         $points = [];
+        $ext = $theme['assets']['extension'] ?? 'svg';
 
-        foreach ($this->canonicalOrder as $key => $meta) {
+        foreach ($this->getParticipatingPoints(true) as $key => $meta) {
             if (!$includeAngles && in_array($key, $angleKeys, true)) {
                 continue;
             }
@@ -160,7 +140,7 @@ class AspectGridService
 
             $iconDataUri = null;
             if (!empty($meta['file'])) {
-                $iconPath = $themeDir . '/' . ($theme['assets']['planetsDir'] ?? 'planets/') . $meta['file'];
+                $iconPath = $themeDir . '/' . ($theme['assets']['planetsDir'] ?? 'planets/') . $meta['file'] . '.' . $ext;
                 $iconDataUri = ChartSvgBuilder::fileToDataUri($iconPath);
             }
 
@@ -242,7 +222,7 @@ class AspectGridService
             $m = 0;
         }
 
-        $sign = $this->signNames[$signIdx] ?? 'Aries';
+        $sign = self::SIGN_NAMES[$signIdx] ?? 'Aries';
 
         return sprintf("%02d° %s %02d'", $d, $sign, $m);
     }

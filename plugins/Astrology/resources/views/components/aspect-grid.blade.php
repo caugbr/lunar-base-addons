@@ -57,7 +57,7 @@
                                 @php
                                     $colTitle = trim(
                                         "{$outerLabel} — {$colPoint['label']}: "
-                                        . astro_pos_pt($colPoint['formatted'])
+                                        . astro_pos($colPoint['formatted'])
                                         . ($colPoint['retrograde'] ? ' (R)' : '')
                                         . ($colPoint['house'] ? " — Casa {$colPoint['house']} interna" : '')
                                     );

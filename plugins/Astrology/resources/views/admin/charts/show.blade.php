@@ -136,9 +136,9 @@
         <div class="astrology-summary-card">
             <div class="astrology-card-title">Big Three</div>
             <div class="astrology-summary-badges">
-                <span class="astrology-badge-sign badge-sun">☉ {{ astro_pt($displayChart->sun_sign) }}</span>
-                <span class="astrology-badge-sign badge-moon">☽ {{ astro_pt($displayChart->moon_sign) }}</span>
-                <span class="astrology-badge-sign badge-asc">AC: {{ astro_pt($displayChart->ascendant_sign) }}</span>
+                <span class="astrology-badge-sign badge-sun">☉ {{ astro_t($displayChart->sun_sign) }}</span>
+                <span class="astrology-badge-sign badge-moon">☽ {{ astro_t($displayChart->moon_sign) }}</span>
+                <span class="astrology-badge-sign badge-asc">AC: {{ astro_t($displayChart->ascendant_sign) }}</span>
             </div>
         </div>
 
@@ -166,15 +166,26 @@
                     <x-lucide-circle-star class="lucid-icon" /> Roda do Mapa Astral
                 </h3>
 
-                <div class="astrology-theme-picker">
-                    <label class="astrology-theme-label">Tema:</label>
-                    <select onchange="changeChartTheme(this.value)" class="form-input form-input-sm">
-                        @foreach($availableThemes as $tSlug => $tData)
-                            <option value="{{ $tSlug }}" {{ $tSlug === $currentThemeSlug ? 'selected' : '' }}>
-                                {{ $tData['name'] ?? ucfirst($tSlug) }}
-                            </option>
-                        @endforeach
-                    </select>
+                <div class="right-controls">
+                    <div class="astrology-theme-picker">
+                        <label class="astrology-theme-label">Tema:</label>
+                        <select onchange="changeChartTheme(this.value)" class="form-input form-input-sm">
+                            @foreach($availableThemes as $tSlug => $tData)
+                                <option value="{{ $tSlug }}" {{ $tSlug === $currentThemeSlug ? 'selected' : '' }}>
+                                    {{ $tData['name'] ?? ucfirst($tSlug) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @if(!$isSolarReturn && $chart->isCompleted())
+                        <a href="{{ route('admin.astrology.charts.open-in-calculator', ['chart' => $chart->id, 'theme' => $currentThemeSlug]) }}"
+                        class="admin-btn admin-btn-secondary"
+                        target="_blank"
+                        title="Abrir este mapa na calculadora pública">
+                            <x-lucide-external-link class="lucid-icon" />
+                            <span>Abrir na calculadora</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -256,7 +267,7 @@
                     <tbody>
                         @foreach($displayChart->angles as $angName => $ang)
                         <tr>
-                            <td><strong class="text-amber">{{ astro_pt($angName) }}</strong></td>
+                            <td><strong class="text-amber">{{ astro_t($angName) }}</strong></td>
                             <td><x-astrology-position :value="$ang['formatted']" :theme="$currentThemeSlug" /></td>
                         </tr>
                         @endforeach
@@ -292,7 +303,7 @@
                     @foreach($displayChart->planets as $name => $p)
                     <tr>
                         <td>
-                            <strong>{{ astro_pt($name) }}</strong>
+                            <strong>{{ astro_t($name) }}</strong>
                             @if(!empty($p['is_retrograde']))
                                 <span class="badge-r">R</span>
                             @endif

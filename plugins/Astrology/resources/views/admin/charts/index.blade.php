@@ -27,7 +27,7 @@
                 <select name="sun_sign" class="admin-filter-select">
                     <option value="">Signo Solar</option>
                     @foreach(['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'] as $sign)
-                        <option value="{{ $sign }}" {{ request('sun_sign') === $sign ? 'selected' : '' }}>{{ astro_pt($sign) }}</option>
+                        <option value="{{ $sign }}" {{ request('sun_sign') === $sign ? 'selected' : '' }}>{{ astro_t($sign) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -77,13 +77,13 @@
                     <td>
                         <div class="astrology-summary-badges">
                             <span class="astrology-badge-sign badge-sun" title="Sol em {{ $chart->sun_sign }}">
-                                ☉ {{ astro_pt($chart->sun_sign) ?? '—' }}
+                                ☉ {{ astro_t($chart->sun_sign) ?? '—' }}
                             </span>
                             <span class="astrology-badge-sign badge-moon" title="Lua em {{ $chart->moon_sign }}">
-                                ☽ {{ astro_pt($chart->moon_sign) ?? '—' }}
+                                ☽ {{ astro_t($chart->moon_sign) ?? '—' }}
                             </span>
                             <span class="astrology-badge-sign badge-asc" title="Ascendente em {{ $chart->ascendant_sign }}">
-                                AC: {{ astro_pt($chart->ascendant_sign) ?? '—' }}
+                                AC: {{ astro_t($chart->ascendant_sign) ?? '—' }}
                             </span>
                         </div>
                     </td>

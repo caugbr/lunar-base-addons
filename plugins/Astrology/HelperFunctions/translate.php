@@ -1,15 +1,17 @@
 <?php
 
-if (!function_exists('astro_pt')) {
-    function astro_pt(?string $term, ?string $fallback = null): string
+use Plugins\Astrology\Services\AstrologyTranslator;
+
+if (!function_exists('astro_t')) {
+    function astro_t(?string $term, ?string $locale = null, ?string $fallback = null): string
     {
-        return \Plugins\Astrology\Services\AstrologyTranslator::translate($term, $fallback);
+        return AstrologyTranslator::translate($term, $locale, $fallback);
     }
 }
 
-if (!function_exists('astro_pos_pt')) {
-    function astro_pos_pt(?string $formatted): string
+if (!function_exists('astro_pos')) {
+    function astro_pos(?string $formatted, ?string $locale = null): string
     {
-        return \Plugins\Astrology\Services\AstrologyTranslator::translateFormatted($formatted);
+        return AstrologyTranslator::translateFormatted($formatted, $locale);
     }
 }

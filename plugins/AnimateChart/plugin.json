@@ -1,0 +1,23 @@
+{
+    "name": "Animate Chart",
+    "description": "Linha do tempo interativa para animar planetas e aspectos em mapas de Trânsitos e Céu de Agora do plugin Astrology.",
+    "version": "1.0.0",
+    "provider": "Plugins\\AnimateChart\\AnimateChartServiceProvider",
+    "dependencies": {
+        "plugins": {
+            "Astrology": {
+                "reason": "O AnimateChart depende do plugin Astrology para renderizar e animar as mandalas SVG."
+            }
+        }
+    },
+    "configurable": {
+        "insertPosition": {
+            "type": "string",
+            "default": "after",
+            "description": "Posição em que o box de animação será inserido em relação à mandala (before ou after)."
+        }
+    },
+    "tags": [
+        "utils"
+    ]
+}

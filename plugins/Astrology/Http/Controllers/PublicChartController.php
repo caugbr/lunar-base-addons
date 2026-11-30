@@ -350,6 +350,8 @@ class PublicChartController extends Controller
         $payload['theme'] = $themeSlug;
         $payload['inputs'] = $inputs;
 
+        $payload = applyFilters('astrology_public_payload', $payload, $mode, $request);
+
         $token = Str::random(32);
         Cache::put(self::CACHE_PREFIX . $token, $payload, now()->addMinutes(90));
 
@@ -1050,9 +1052,173 @@ class PublicChartController extends Controller
             ],
         ];
 
+        $payload = applyFilters('astrology_public_payload', $payload, 'sky_now', $request);
+
         $token = Str::random(32);
         Cache::put(self::CACHE_PREFIX . $token, $payload, now()->addMinutes(90));
 
         return redirect()->route('astrology.calculator.index', ['r' => $token]);
+    }
+
+    public function cacheFromSavedChart(NatalChart $chart, string $mode = 'natal', ?Request $request = null): string
+    {
+        $availableThemes = ThemeManager::getPublicThemes($request?->user());
+        $requestedTheme = (string) ($request?->query('theme') ?? '');
+        $themeSlug = ($requestedTheme !== '' && isset($availableThemes[$requestedTheme]))
+            ? $requestedTheme
+            : $this->resolvePublicTheme($availableThemes);
+
+        $tz = $chart->timezone ?: 'America/Sao_Paulo';
+        $nowInTz = Carbon::now($tz);
+        $birthDate = $chart->birth_date->format('Y-m-d');
+        $birthTime = substr((string) ($chart->birth_time ?? '12:00'), 0, 5);
+        $houseSystem = $chart->house_system ?: 'placidus';
+        $location = $chart->city ?: "{$chart->latitude}, {$chart->longitude}";
+
+        $inputs = [
+            'mode'              => $mode,
+            'name'              => $chart->name,
+            'birth_date'        => $birthDate,
+            'birth_time'        => $birthTime,
+            'unknown_time'      => false,
+            'city'              => $chart->city ?? '',
+            'latitude'          => $chart->latitude,
+            'longitude'         => $chart->longitude,
+            'timezone'          => $tz,
+            'house_system'      => $houseSystem,
+            'theme'             => $themeSlug,
+            'transit_date'      => $nowInTz->format('Y-m-d'),
+            'transit_time'      => $nowInTz->format('H:i'),
+            'transit_city'      => $chart->city ?? '',
+            'transit_latitude'  => $chart->latitude,
+            'transit_longitude' => $chart->longitude,
+            'transit_timezone'  => $tz,
+            'sr_year'           => (int) $nowInTz->format('Y'),
+            'sr_display'        => 'single',
+            'sr_city'           => '',
+            'sr_latitude'       => '',
+            'sr_longitude'      => '',
+            'sr_timezone'       => '',
+            'p2_name'           => '',
+            'p2_birth_date'     => '',
+            'p2_birth_time'     => '12:00',
+            'p2_unknown_time'   => false,
+            'p2_city'           => '',
+            'p2_latitude'       => '',
+            'p2_longitude'      => '',
+            'p2_timezone'       => 'America/Sao_Paulo',
+        ];
+
+        if ($mode === 'transit') {
+            $calculationService = app(ChartCalculationService::class);
+            $aspectService = app(CrossAspectCalculationService::class);
+            $biwheelBuilder = app(BiwheelChartSvgBuilder::class);
+
+            $transitData = $calculationService->calculateEphemeral([
+                'date'         => $inputs['transit_date'],
+                'time'         => $inputs['transit_time'],
+                'timezone'     => $tz,
+                'latitude'     => (float) $chart->latitude,
+                'longitude'    => (float) $chart->longitude,
+                'house_system' => $houseSystem,
+                'aspects'      => false,
+            ]);
+
+            $innerLayer = ChartLayerData::fromNatalChart($chart);
+            $transitFormattedDt = $nowInTz->format('d/m/Y \à\s H:i');
+
+            $outerLayer = ChartLayerData::fromCalculatedData(
+                chartData: $transitData,
+                label: 'Trânsitos',
+                subtitle: "{$transitFormattedDt} ({$tz}) — {$location}",
+                houseSystem: $houseSystem,
+                timezone: $tz,
+            );
+
+            $crossAspects = $aspectService->calculate($innerLayer, $outerLayer, [
+                'orb_general'          => 2.5,
+                'orb_luminaries'       => 4.0,
+                'include_minors'       => false,
+                'include_outer_angles' => false,
+                'applying_mode'        => 'outer_only',
+            ]);
+
+            $houseOverlays = $aspectService->calculateHouseOverlays($innerLayer, $outerLayer);
+            $biwheelData = new BiwheelChartData(
+                inner: $innerLayer,
+                outer: $outerLayer,
+                crossAspects: $crossAspects,
+                houseOverlays: $houseOverlays,
+            );
+
+            $payload = [
+                'view_type'      => 'biwheel',
+                'title'          => "Trânsitos para {$chart->name}",
+                'subtitle'       => "Céu de {$transitFormattedDt} sobre o mapa natal",
+                'unknown_time'   => false,
+                'svg'            => $biwheelBuilder->build($biwheelData, $themeSlug),
+                'filename'       => "transitos-{$chart->slug}-{$inputs['transit_date']}.svg",
+                'house_system'   => $houseSystem,
+                'inner_label'    => $innerLayer->label,
+                'inner_subtitle' => $innerLayer->subtitle,
+                'inner_summary'  => $calculationService->extractSummarySigns($chart->chart_data ?? []),
+                'inner_planets'  => $innerLayer->planets,
+                'inner_angles'   => $innerLayer->angles,
+                'inner_houses'   => $innerLayer->houses,
+                'outer_label'    => $outerLayer->label,
+                'outer_subtitle' => $outerLayer->subtitle,
+                'outer_summary'  => $calculationService->extractSummarySigns($transitData),
+                'outer_planets'  => $outerLayer->planets,
+                'outer_angles'   => $outerLayer->angles,
+                'cross_aspects'  => $crossAspects,
+                'house_overlays' => $houseOverlays,
+            ];
+        } else {
+            $svgBuilder = app(ChartSvgBuilder::class);
+
+            $attributes = [
+                'name'           => $chart->name,
+                'slug'           => $chart->slug,
+                'birth_date'     => $birthDate,
+                'birth_time'     => $birthTime,
+                'timezone'       => $tz,
+                'city'           => $location,
+                'latitude'       => $chart->latitude,
+                'longitude'      => $chart->longitude,
+                'house_system'   => $houseSystem,
+                'include_minors' => (bool) $chart->include_minors,
+                'orb_general'    => (float) $chart->orb_general,
+                'orb_luminaries' => (float) $chart->orb_luminaries,
+                'status'         => 'completed',
+                'sun_sign'       => $chart->sun_sign,
+                'moon_sign'      => $chart->moon_sign,
+                'ascendant_sign' => $chart->ascendant_sign,
+                'chart_data'     => $chart->chart_data,
+            ];
+
+            $payload = [
+                'view_type'        => 'single',
+                'title'            => $chart->name,
+                'subtitle'         => $chart->formatted_date_time . " ({$tz}) — {$location}",
+                'unknown_time'     => false,
+                'svg'              => $svgBuilder->build(new NatalChart($attributes), $themeSlug),
+                'filename'         => "{$chart->slug}-natal.svg",
+                'chart_attributes' => $attributes,
+            ];
+        }
+
+        $payload['mode'] = $mode;
+        $payload['include_outer_angles'] = $mode !== 'transit';
+        $payload['theme'] = $themeSlug;
+        $payload['inputs'] = $inputs;
+
+        if (function_exists('applyFilters')) {
+            $payload = applyFilters('astrology_public_payload', $payload, $mode, $request);
+        }
+
+        $token = Str::random(32);
+        Cache::put(self::CACHE_PREFIX . $token, $payload, now()->addMinutes(90));
+
+        return $token;
     }
 }
