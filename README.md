@@ -40,14 +40,15 @@ Repositório oficial de addons (plugins e temas) para o [Lunar Base](https://git
 | 31 | Roller Picker       | Componente Blade responsivo que exibe input nativo no desktop e abre um seletor modal de roletas 3D (data, hora e data/hora) no mobile.             |
 | 32 | Share               | Adiciona botões de compartilhamento social dinâmicos em posts do blog.                                                                              |
 | 33 | Sitemap             | Geração dinâmica de Sitemap XML para otimização de motores de busca (SEO).                                                                          |
-| 34 | Swetest             | Motor astronômico local baseado na Swiss Ephemeris (swetest) para cálculo de efemérides, casas e retorno solar.                                     |
-| 35 | Table Of Contents   | Varre todos os títulos (H1, H2, H3) do texto em tempo real e desenha uma caixa de índice navegável.                                                 |
-| 36 | Taxonomy Colors     | Permite associar cada termo de taxonomia a uma cor.                                                                                                 |
-| 37 | Telegram Notifier   | Dispara notificações instantâneas do site para o Telegram via Bot API.                                                                              |
-| 38 | Tracker             | Estatísticas de acesso para o Lunar Base.                                                                                                           |
-| 39 | User Switcher       | Permite que administradores assumam a identidade de outros usuários para testes, validações e suporte.                                              |
-| 40 | Visual Snippets     | Moldes visuais reutilizáveis e desacoplados para inserção via shortcode no editor.                                                                  |
-| 41 | WhatsApp Button     | Botão flutuante de atendimento via WhatsApp com controle de horários e mensagens dinâmicas.                                                         |
+| 34 | Social Login        | Permite autenticação rápida com contas externas (Google, Facebook, GitHub) via OAuth 2.0, com shortcode, componente Blade e retorno à página atual. |
+| 35 | Swetest             | Motor astronômico local baseado na Swiss Ephemeris (swetest) para cálculo de efemérides, casas e retorno solar.                                     |
+| 36 | Table Of Contents   | Varre todos os títulos (H1, H2, H3) do texto em tempo real e desenha uma caixa de índice navegável.                                                 |
+| 37 | Taxonomy Colors     | Permite associar cada termo de taxonomia a uma cor.                                                                                                 |
+| 38 | Telegram Notifier   | Dispara notificações instantâneas do site para o Telegram via Bot API.                                                                              |
+| 39 | Tracker             | Estatísticas de acesso para o Lunar Base.                                                                                                           |
+| 40 | User Switcher       | Permite que administradores assumam a identidade de outros usuários para testes, validações e suporte.                                              |
+| 41 | Visual Snippets     | Moldes visuais reutilizáveis e desacoplados para inserção via shortcode no editor.                                                                  |
+| 42 | WhatsApp Button     | Botão flutuante de atendimento via WhatsApp com controle de horários e mensagens dinâmicas.                                                         |                                                       |
 
 ## Temas
 

@@ -23,6 +23,43 @@ class PublicChartController extends Controller
 
     public function index(Request $request)
     {
+        $onlyLoggedin = filter_var(
+            config('pluginSettings.Astrology.calculatorOnlyLoggedin', false),
+            FILTER_VALIDATE_BOOLEAN
+        );
+
+        if ($onlyLoggedin && auth()->guest()) {
+            $loginUsing = config('pluginSettings.Astrology.calculatorLoginUsing') ?: 'core';
+            $methods = array_values(array_filter(array_map('trim', explode(',', (string) $loginUsing))));
+
+            $useFrontendLogin = in_array('FrontendLogin', $methods, true)
+                && function_exists('isPluginActive')
+                && isPluginActive('FrontendLogin')
+                && function_exists('frontend_login_form');
+
+            $providers = \Plugins\SocialLogin\SocialLoginServiceProvider::getActiveProviders();
+            \Log::info('providers', $providers);
+            $useSocialLogin = in_array('SocialLogin', $methods, true)
+                && function_exists('isPluginActive')
+                && isPluginActive('SocialLogin')
+                && class_exists(\Plugins\SocialLogin\SocialLoginServiceProvider::class)
+                && !empty($providers);
+
+            // Modo 'core' ou fallback caso nenhum dos plugins solicitados esteja ativo/configurado
+            if (!$useFrontendLogin && !$useSocialLogin) {
+                return redirect()->guest(route('login'));
+            }
+
+            $publicLayout = $this->resolvePublicLayout();
+
+            return view('astrology::public.calculator', [
+                'requiresLogin'    => true,
+                'publicLayout'     => $publicLayout,
+                'useFrontendLogin' => $useFrontendLogin,
+                'useSocialLogin'   => $useSocialLogin,
+            ]);
+        }
+
         $now = Carbon::now('America/Sao_Paulo');
         $availableThemes = ThemeManager::getPublicThemes($request->user());
         $publicLayout = $this->resolvePublicLayout();

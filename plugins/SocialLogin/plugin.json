@@ -1,0 +1,37 @@
+{
+    "name": "Social Login",
+    "description": "Permite autenticação rápida com contas externas (Google, Facebook, GitHub) via OAuth 2.0.",
+    "version": "1.0.0",
+    "provider": "Plugins\\SocialLogin\\SocialLoginServiceProvider",
+    "configurable": {
+        "showInLoginHook": {
+            "type": "boolean",
+            "default": true,
+            "description": "Exibe automaticamente os botões no hook auth.login_after_form da tela de login"
+        },
+        "defaultRole": {
+            "type": "string",
+            "default": "subscriber",
+            "description": "Papel atribuído automaticamente a novos usuários criados via login social"
+        },
+        "redirectAfterLogin": {
+            "type": "string",
+            "default": "/",
+            "description": "URL padrão de redirecionamento após autenticação social bem-sucedida"
+        },
+        "menuAfterItem": {
+            "type": "string",
+            "default": "Configurações",
+            "description": "Label do item referência para posicionar link no menu da admin"
+        },
+        "menuSet": {
+            "type": "integer",
+            "default": 1,
+            "description": "Índice do set de links para inserir o link no menu da admin"
+        }
+    },
+    "tags": [
+        "utils",
+        "interaction"
+    ]
+}

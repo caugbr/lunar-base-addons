@@ -1,3 +1,39 @@
+
+@once
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/admin/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset('plugins/astrology/css/astrology-public.css') }}">
+@endpush
+@endonce
+
+<div class="astro-calc">
+    <header class="astro-calc-header">
+        <h1 class="astro-calc-title">Calculadora Astrológica</h1>
+        <p class="astro-calc-subtitle">
+            Calcule gratuitamente seu Mapa Natal, Trânsitos do momento, Revolução Solar ou Sinastria.
+        </p>
+    </header>
+
+@if(!empty($requiresLogin))
+    <div class="astrology-login-gate" style="max-width: 400px; margin: 4rem auto 2rem;">
+        <p style="margin-bottom: 1rem; text-align: center;">
+            Faça login para acessar a calculadora astrológica.
+        </p>
+
+        @if(!empty($useFrontendLogin))
+            {!! frontend_login_form('current', 'box') !!}
+        @endif
+
+        @if(!empty($useSocialLogin))
+            {!! \Plugins\SocialLogin\SocialLoginServiceProvider::renderButtons(
+                null,
+                !empty($useFrontendLogin) ? 'ou continue com' : 'Entre com sua conta',
+                !empty($useFrontendLogin)
+            ) !!}
+        @endif
+    </div>
+@else
+
 @php
     $activeMode = old('mode', $inputs['mode'] ?? 'natal');
     $p1Unknown = old('unknown_time', $inputs['unknown_time'] ?? false);
@@ -11,24 +47,18 @@
         'natal' => 'mapa natal',
         'transit' => 'trânsitos',
         'solar_return' => 'revolução solar',
-        'sinastry' => 'sinastria',
+        'synastry' => 'sinastria',
         'sky_now' => 'relógio astrológico'
     ];
 @endphp
 
-@once
-@push('styles')
-<link rel="stylesheet" href="{{ asset('plugins/astrology/css/astrology-public.css') }}">
-@endpush
-@endonce
 
-<div class="astro-calc">
-    <header class="astro-calc-header">
-        <h1 class="astro-calc-title">Calculadora Astrológica</h1>
-        <p class="astro-calc-subtitle">
-            Calcule gratuitamente seu Mapa Natal, Trânsitos do momento, Revolução Solar ou Sinastria.
-        </p>
-    </header>
+@php
+$infoPopupTitle = config('pluginSettings.Astrology.infoPopupTitle', 'Sobre esta calculadora');
+$infoTitle = config('pluginSettings.Astrology.infoTitle', '');
+$infoContent = config('pluginSettings.Astrology.infoContent', '');
+$infoCtaContent = config('pluginSettings.Astrology.infoCtaContent', '');
+@endphp
 
     @if(session('astrology_error'))
         <div class="astro-calc-alert astro-calc-alert-error" role="alert">
@@ -80,16 +110,22 @@
                     Expanda este box para modificar as opções de cálculo.
                 </div>
             </div>
+            @if($result)
             <button type="button" class="astro-tabs-toggle">
                 <x-lucide-chevron-up class="lucid-icon expand" />
                 <x-lucide-chevron-down class="lucid-icon shrink" />
             </button>
+            @elseif(!empty($infoContent))
+            <a href="#info" class="astro-calc-btn-secondary show-info">
+                <x-lucide-info class="lucid-icon" />
+            </a>
+            @endif
         </div>
 
         {{-- Bloco comum: Pessoa 1 (Dados Natais) --}}
         <section class="astro-calc-section" id="p1_section" style="{{ $activeMode === 'sky_now' ? 'display:none;' : '' }}">
             <h2 class="astro-calc-section-title" id="p1_heading">
-                {{ $activeMode === 'synastry' ? '1ª Pessoa — Dados de nascimento' : 'Seus dados de nascimento' }}
+                {{ $activeMode === 'synastry' ? '1ª Pessoa — Dados de nascimento' : 'Dados de nascimento' }}
             </h2>
 
             <div class="astro-calc-grid astro-calc-grid-3">
@@ -429,9 +465,12 @@
             @else
                 <input type="hidden" name="theme" value="{{ old('theme', $inputs['theme']) }}">
             @endif
-            <button type="submit" class="astro-calc-btn-primary" id="astro_submit_btn">
+            {{-- <button type="submit" class="astro-calc-btn-primary" id="astro_submit_btn" data-track-event="Calcular mapa" data-track-category="Astrologia">
                 {{ $activeMode === 'sky_now' ? 'Ver Céu de Agora' : 'Calcular mapa' }}
-            </button>
+            </button> --}}
+            <x-form.button type="submit" icon="circle-dot" class="astro-calc-btn-primary" id="astro_submit_btn" data-track-event="Calcular mapa" data-track-category="Astrologia">
+                {{ $activeMode === 'sky_now' ? 'Ver Céu de Agora' : 'Calcular mapa' }}
+            </x-form.button>
         </div>
     </form>
 
@@ -457,10 +496,22 @@
                     @endif
 
                     @if($resultToken)
+                    <span>Baixar como</span>
                         <a href="{{ route('astrology.calculator.download-svg', array_filter(['token' => $resultToken, 'sr_view' => $result['active_sr_view'] ?? null])) }}"
                            class="astro-calc-btn-secondary">
-                            Baixar SVG
+                            SVG
                         </a>
+                        <a href="#" class="astro-calc-btn-secondary download-png">PNG</a>
+                        <a href="#" class="astro-calc-btn-secondary download-jpeg">JPG</a>
+                        <a href="#print" class="astro-calc-btn-secondary print-chart">
+                            Imprimir
+                        </a>
+                    @endif
+
+                    @if(!empty($infoContent))
+                    <a href="#info" class="astro-calc-btn-secondary show-info">
+                        <x-lucide-info class="lucid-icon" />
+                    </a>
                     @endif
                 </div>
             </div>
@@ -750,125 +801,278 @@
             Cálculos realizados através da <a href="https://www.astro.com/swisseph/swepha_e.htm" target="_blank">Swiss Ephemeris</a>
         </div>
     @endif
+@endif
 </div>
 
-@once
-@push('scripts')
-<script>
-(function () {
-    const STORAGE_KEY = 'astrology_public_natal_v1';
-    const form = document.getElementById('astro_public_form');
-    const modeInput = document.getElementById('astro_mode_input');
-    const p1Heading = document.getElementById('p1_heading');
-    const tabs = document.querySelectorAll('.astro-calc-tab');
-    const panels = document.querySelectorAll('.astro-calc-mode-panel');
-    const p1Section = document.getElementById('p1_section');
-    const submitBtn = document.getElementById('astro_submit_btn');
-    const toggle = document.querySelector('.astro-tabs-toggle');
 
-    toggle.addEventListener('click', () => {
-        form.classList.toggle('collapsed');
-    });
+@if(empty($requiresLogin))
+    @if(!empty($infoContent))
+    <dialog id="calc_info" class="astro-info-dialog" aria-labelledby="calc_info_title">
+        <div class="astro-info-dialog-inner">
+            <header class="astro-info-dialog-header">
+                <h3 id="calc_info_title" class="astro-info-dialog-title">
+                    {{ $infoPopupTitle }}
+                </h3>
+            </header>
 
-    function setMode(mode) {
-        if (!modeInput) return;
-        modeInput.value = mode;
+            <div class="astro-info-dialog-body">
+                {{-- @include('astrology::public.calc-info') --}}
+                <div class="astro-info-box">
+                    @if(!empty($infoTitle)) <h3>{{ $infoTitle }}</h3> @endif
+                    <p>
+                        {!! $infoContent !!}
+                        {{-- Criada por <strong>Cau Guanabara</strong>, astrólogo e desenvolvedor web, esta ferramenta foi concebida para calcular e montar mapas astrais com <strong>layout totalmente personalizável</strong> — para que o astrólogo possa ter seu próprio visual: mandala, imagem de fundo, símbolos próprios de signos e planetas, logomarca e texto. Inclusive é possível criar um layout a partir de um desenho manual. --}}
+                    </p>
+                    @if(!empty($infoCtaContent))
+                    <p class="astro-info-cta">
+                        {!! $infoCtaContent !!}
+                        {{-- Quer uma versão personalizada de mapa com um layout exclusivamente seu?
+                        <a href="{{ url('/#contato') }}">Entre em contato</a>. --}}
+                    </p>
+                    @endif
+                </div>
+            </div>
 
-        tabs.forEach(tab => {
-            tab.classList.toggle('is-active', tab.dataset.mode === mode);
-        });
+            <footer class="astro-info-dialog-footer">
+                <button type="button" class="astro-calc-btn-secondary" data-close-info>Fechar</button>
+            </footer>
+        </div>
+    </dialog>
+    @endif
 
-        panels.forEach(panel => {
-            panel.style.display = (panel.dataset.panel === mode) ? '' : 'none';
-        });
+    @once
+    @push('scripts')
+    <script src="{{ asset('plugins/astrology/js/print-chart.js') }}"></script>
+    <script src="{{ asset('plugins/astrology/js/download-image.js') }}"></script>
 
-        if (p1Section) {
-            p1Section.style.display = (mode === 'sky_now') ? 'none' : '';
+    <script>
+    (function () {
+        const form = document.getElementById('astro_public_form');
+        const modeInput = document.getElementById('astro_mode_input');
+        const p1Heading = document.getElementById('p1_heading');
+        const tabs = document.querySelectorAll('.astro-calc-tab');
+        const panels = document.querySelectorAll('.astro-calc-mode-panel');
+        const p1Section = document.getElementById('p1_section');
+        const submitBtn = document.getElementById('astro_submit_btn');
+        const toggle = document.querySelector('.astro-tabs-toggle');
+        const openInfo = document.querySelectorAll('.show-info');
+        const infoDialog = document.getElementById('calc_info');
+
+        if (infoDialog) {
+            openInfo.forEach(a => {
+                a.addEventListener('click', e => {
+                    e.preventDefault();
+                    infoDialog.showModal();
+                });
+            });
+
+            infoDialog.querySelectorAll('[data-close-info]').forEach(btn => {
+                btn.addEventListener('click', () => infoDialog.close());
+            });
+
+            infoDialog.addEventListener('click', e => {
+                if (e.target === infoDialog) {
+                    infoDialog.close();
+                }
+            });
+        }
+
+        if (toggle) {
+            toggle.addEventListener('click', () => {
+                form.classList.toggle('collapsed');
+            });
         }
 
         if (submitBtn) {
-            submitBtn.textContent = (mode === 'sky_now')
-                ? 'Ver Céu de Agora'
-                : 'Calcular mapa';
+            submitBtn.addEventListener('click', () => {
+                setTimeout(() => {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('is-loading');
+                }, 50);
+            });
         }
 
-        if (p1Heading) {
-            p1Heading.textContent = (mode === 'synastry')
-                ? '1ª Pessoa — Dados de nascimento'
-                : 'Seus dados de nascimento';
-        }
-    }
+        function setMode(mode) {
+            if (!modeInput) return;
+            modeInput.value = mode;
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', function () {
-            setMode(this.dataset.mode);
-        });
-    });
+            tabs.forEach(tab => {
+                tab.classList.toggle('is-active', tab.dataset.mode === mode);
+            });
 
-    function bindUnknownTime(checkboxId, timeInputId) {
-        const cb = document.getElementById(checkboxId);
-        const input = document.getElementById(timeInputId);
-        if (!cb || !input) return;
+            panels.forEach(panel => {
+                panel.style.display = (panel.dataset.panel === mode) ? '' : 'none';
+            });
 
-        cb.addEventListener('change', function () {
-            input.disabled = this.checked;
-            if (this.checked && !input.value) {
-                input.value = '12:00';
+            if (p1Section) {
+                p1Section.style.display = (mode === 'sky_now') ? 'none' : '';
             }
+
+            if (submitBtn) {
+                submitBtn.textContent = (mode === 'sky_now')
+                    ? 'Ver Céu de Agora'
+                    : 'Calcular mapa';
+            }
+
+            if (p1Heading) {
+                p1Heading.textContent = (mode === 'synastry')
+                    ? '1ª Pessoa — Dados de nascimento'
+                    : 'Dados de nascimento';
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                setMode(this.dataset.mode);
+            });
         });
-    }
 
-    bindUnknownTime('p1_unknown_time', 'p1_birth_time');
-    bindUnknownTime('p2_unknown_time', 'p2_birth_time');
+        function bindUnknownTime(checkboxId, timeInputId) {
+            const cb = document.getElementById(checkboxId);
+            const input = document.getElementById(timeInputId);
+            if (!cb || !input) return;
 
-    // Persiste dados natais da pessoa 1 no navegador para facilitar novos calculos
-    const savedFields = [
-        ['p1_name', 'name'],
-        ['p1_birth_date', 'birth_date'],
-        ['p1_birth_time', 'birth_time'],
-        ['p1_city', 'city'],
-        ['p1_latitude', 'latitude'],
-        ['p1_longitude', 'longitude'],
-        ['p1_timezone', 'timezone']
-    ];
+            cb.addEventListener('change', function () {
+                input.disabled = this.checked;
+                if (this.checked && !input.value) {
+                    input.value = '12:00';
+                }
+            });
+        }
 
-    const hasResultOrErrors = {{ ($result || $errors->any()) ? 'true' : 'false' }};
-    if (!hasResultOrErrors) {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                const data = JSON.parse(raw);
-                savedFields.forEach(([elId, key]) => {
-                    const el = document.getElementById(elId);
-                    if (el && !el.value && data[key]) {
-                        el.value = data[key];
-                    }
-                });
-                const unknownCb = document.getElementById('p1_unknown_time');
-                const timeEl = document.getElementById('p1_birth_time');
-                if (unknownCb && data.unknown_time) {
-                    unknownCb.checked = true;
-                    if (timeEl) timeEl.disabled = true;
+        bindUnknownTime('p1_unknown_time', 'p1_birth_time');
+        bindUnknownTime('p2_unknown_time', 'p2_birth_time');
+
+        // =========================================================================
+        // Mapas salvos em localStorage (Pessoa 1 e Pessoa 2)
+        // =========================================================================
+        const CHART_KEYS = [
+            'name', 'birth_date', 'birth_time',
+            'city', 'latitude', 'longitude', 'timezone'
+        ];
+
+        function slugfy(name) {
+            if (typeof name !== 'string') return '';
+            return name
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                .trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        }
+
+        function getSavedCharts() {
+            try {
+                return JSON.parse(localStorage.getItem('saved_charts') ?? '{}') || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function saveChart(prefix = 'p1') {
+            const saved = getSavedCharts();
+            const reg = {};
+
+            CHART_KEYS.forEach(key => {
+                const el = document.getElementById(`${prefix}_${key}`);
+                reg[key] = el ? el.value : '';
+            });
+
+            const unknownCb = document.getElementById(`${prefix}_unknown_time`);
+            reg.unknown_time = !!(unknownCb && unknownCb.checked);
+
+            const slug = slugfy(reg.name);
+            if (!slug) return;
+
+            saved[slug] = reg;
+            localStorage.setItem('saved_charts', JSON.stringify(saved));
+        }
+
+        function loadChart(slug, prefix = 'p1') {
+            const saved = getSavedCharts();
+            const entry = saved[slug];
+            if (!entry) return;
+
+            CHART_KEYS.forEach(key => {
+                const field = document.getElementById(`${prefix}_${key}`);
+                if (!field) return;
+
+                field.value = entry[key] ?? entry[`p1_${key}`] ?? '';
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                field.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            const unknownCb = document.getElementById(`${prefix}_unknown_time`);
+            const timeField = document.getElementById(`${prefix}_birth_time`);
+            if (unknownCb) {
+                unknownCb.checked = !!entry.unknown_time;
+                if (timeField) {
+                    timeField.disabled = unknownCb.checked;
                 }
             }
-        } catch (e) {}
-    }
+        }
 
-    if (form) {
-        form.addEventListener('submit', function () {
-            try {
-                const payload = {};
-                savedFields.forEach(([elId, key]) => {
-                    const el = document.getElementById(elId);
-                    if (el) payload[key] = el.value;
-                });
-                const unknownCb = document.getElementById('p1_unknown_time');
-                payload.unknown_time = !!(unknownCb && unknownCb.checked);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            } catch (e) {}
-        });
-    }
-})();
-</script>
-@endpush
-@endonce
+        function renderChartSelect(container, selectId, prefix, saved, slugs) {
+            if (!container) return;
+
+            document.getElementById(selectId)?.remove();
+            if (slugs.length === 0) return;
+
+            const select = document.createElement('select');
+            select.id = selectId;
+            select.className = 'astro-calc-input';
+            select.style.cssText = 'position: absolute; top: -16px; right: 0; width: auto;';
+
+            const firstOpt = document.createElement('option');
+            firstOpt.value = '';
+            firstOpt.textContent = 'Carregar mapa salvo';
+            select.append(firstOpt);
+
+            select.addEventListener('change', () => {
+                if (select.value) {
+                    loadChart(select.value, prefix);
+                }
+            });
+
+            for (const slug of slugs) {
+                const entry = saved[slug];
+                const opt = document.createElement('option');
+                opt.value = slug;
+                opt.textContent = entry.name ?? entry.p1_name ?? slug;
+                select.append(opt);
+            }
+
+            container.append(select);
+        }
+
+        function showSaveCharts() {
+            const saved = getSavedCharts();
+            const slugs = Object.keys(saved).sort((a, b) => {
+                const nameA = (saved[a].name ?? saved[a].p1_name ?? a).toLowerCase();
+                const nameB = (saved[b].name ?? saved[b].p1_name ?? b).toLowerCase();
+                return nameA.localeCompare(nameB, 'pt-BR');
+            });
+
+            const p1Box = document.getElementById('p1_section');
+            const p2Box = document.getElementById('p2_section') || document.querySelector('.astro-calc-mode-panel[data-panel="synastry"]');
+
+            renderChartSelect(p1Box, 'saved_charts_p1', 'p1', saved, slugs);
+            renderChartSelect(p2Box, 'saved_charts_p2', 'p2', saved, slugs);
+        }
+
+        if (form) {
+            form.addEventListener('submit', function () {
+                const mode = modeInput ? modeInput.value : 'natal';
+                if (mode !== 'sky_now') {
+                    saveChart('p1');
+                    if (mode === 'synastry') {
+                        saveChart('p2');
+                    }
+                    showSaveCharts();
+                }
+            });
+        }
+
+        showSaveCharts();
+    })();
+    </script>
+    @endpush
+    @endonce
+@endif

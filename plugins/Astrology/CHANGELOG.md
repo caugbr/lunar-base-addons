@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0] 2026-12-05
+
+### Added
+- Opções configuráveis `calculatorOnlyLoggedin` e `calculatorLoginUsing` para exigir login na calculadora, opcionalmente usando os plugins `FrontendLogin` e `SocialLogin`
+- Verificação de autenticação no início do método `index` do controller da calculadora e tela/bloco de bloqueio (`requiresLogin`) na view pública
+- Salvamento de múltiplos mapas em `localStorage` (`saved_charts`) com seletor (`Carregar mapa salvo`), tanto para o mapa natal quanto para sinastrias.
+
+### Fixed
+- Corrigida a chave `'sinastry'` para `'synastry'` no array `$typeName` da view da calculadora
+
 ## [1.4.0] 2026-11-29
 
 ### Added

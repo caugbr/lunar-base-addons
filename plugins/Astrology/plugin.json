@@ -1,7 +1,7 @@
 {
     "name": "Astrology",
     "description": "Gerenciamento e renderização de mapas astrológicos (mapas simples e sobreposição de mapas), com suporte a temas personalizados.",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "provider": "Plugins\\Astrology\\AstrologyServiceProvider",
     "configurable": {
         "menuAfterItem": {
@@ -38,6 +38,36 @@
             "type": "string",
             "default": "",
             "description": "Uma mensagem para exibir junto a um mapa calculado na interface pública. Útil para publicidade (HTML aceito)"
+        },
+        "infoPopupTitle": {
+            "type": "string",
+            "default": "Sobre esta calculadora",
+            "description": "Título para o popup de informações sobre o sistema."
+        },
+        "infoTitle": {
+            "type": "string",
+            "default": "",
+            "description": "Título interno do popup de informações sobre o sistema."
+        },
+        "infoContent": {
+            "type": "string",
+            "default": "",
+            "description": "Conteúdo (HTML) do popup de informações sobre o sistema."
+        },
+        "infoCtaContent": {
+            "type": "string",
+            "default": "",
+            "description": "Conteúdo (HTML) do segundo bloco no popup de informações sobre o sistema."
+        },
+        "calculatorOnlyLoggedin": {
+            "type": "boolean",
+            "default": "",
+            "description": "Mostra a calculadora apenas a usuários logados."
+        },
+        "calculatorLoginUsing": {
+            "type": "string",
+            "default": "",
+            "description": "Como pedir o login na calculadora se onlyLoggedinCalculator for true ('core' | 'FrontendLogin' | 'SocialLogin' | 'FrontendLogin,SocialLogin')."
         }
     },
     "dependencies": {

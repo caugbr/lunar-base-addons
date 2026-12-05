@@ -29,13 +29,13 @@
     </p>
 
     <div class="code">
-        {!! frontend_login_form() !!}
+        @{!! frontend_login_form() !!}
     </div>
 
     <p>Ou especificando o destino:</p>
 
     <div class="code">
-        {!! frontend_login_form('admin') !!}
+        @{!! frontend_login_form('admin') !!}
     </div>
 
     <h4>Parâmetros Disponíveis</h4>
