@@ -1,0 +1,9 @@
+{
+    "name": "Sticky Cta",
+    "description": "Barra fixa no rodapé com efeito de vidro embaçado, texto opcional e botão de chamada para ação (CTA).",
+    "version": "1.0.0",
+    "tags": [
+        "editor"
+    ],
+    "provider": "Plugins\\StickyCta\\StickyCtaServiceProvider"
+}

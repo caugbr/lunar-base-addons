@@ -1,0 +1,114 @@
+/* ==========================================================================
+   LUNAR BASE - STICKY CTA FRONT-END STYLES
+   ========================================================================== */
+
+/* Barra fixa no fundo com efeito de vidro embaçado */
+.lunar-sticky-cta-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  margin: 0 !important;
+  z-index: var(--z-dropdown, 999);
+
+  padding: var(--space-sm, 0.75rem) var(--space-md, 1rem);
+  padding-bottom: max(var(--space-sm, 0.75rem), env(safe-area-inset-bottom));
+  box-sizing: border-box;
+
+  font-family: var(--font-body, system-ui, sans-serif);
+  color: var(--color-text, #E8E6F0);
+
+  /* Transparência acentuada respeitando dark / [data-theme="light"] */
+  background: rgba(11, 13, 23, 0.42);
+  background: color-mix(in srgb, var(--color-bg-deep, #0B0D17) 42%, transparent);
+
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+
+  border-top: 1px solid var(--color-border-hover, rgba(200, 182, 255, 0.2));
+  box-shadow: 0 -8px 24px var(--color-header-shadow, rgba(0, 0, 0, 0.3));
+
+  /* Estado visível e animação de entrada/saída */
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  will-change: transform, opacity;
+  transition: transform var(--transition-base, 0.3s ease),
+              opacity var(--transition-base, 0.3s ease),
+              visibility var(--transition-base, 0.3s ease),
+              background-color var(--transition-fast, 0.2s ease),
+              border-color var(--transition-fast, 0.2s ease);
+}
+
+/* Estado oculto ao chegar no fim da rolagem */
+.lunar-sticky-cta-bar.is-hidden {
+  transform: translateY(100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Texto e botão centralizados, um ao lado do outro (ou só o botão no centro) */
+.lunar-sticky-cta-inner {
+  max-width: var(--max-width-container, 1200px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md, 1rem);
+  flex-wrap: wrap;
+}
+
+.lunar-sticky-cta-text {
+  font-size: var(--font-size-md, 0.95rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text, #E8E6F0);
+}
+
+.lunar-sticky-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs, 0.5rem) var(--space-lg, 1.5rem);
+  background: var(--color-primary-dark, #9D7CFF);
+  color: var(--form-button-color, #ffffff) !important;
+  font-size: var(--font-size-sm, 0.85rem);
+  font-weight: 600;
+  border-radius: var(--radius-sm, 8px);
+  text-decoration: none !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px var(--color-btn-primary-shadow, rgba(157, 124, 255, 0.25));
+  transition: transform var(--transition-fast, 0.2s ease),
+              box-shadow var(--transition-fast, 0.2s ease),
+              filter var(--transition-fast, 0.2s ease);
+}
+
+.lunar-sticky-cta-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px var(--color-btn-primary-shadow-hover, rgba(157, 124, 255, 0.4));
+}
+
+@media (max-width: 640px) {
+  .lunar-sticky-cta-bar {
+    padding: var(--space-xs, 0.5rem) var(--space-md, 1rem);
+    padding-bottom: max(var(--space-xs, 0.5rem), env(safe-area-inset-bottom));
+  }
+
+  .lunar-sticky-cta-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--space-xs, 0.5rem);
+  }
+
+  .lunar-sticky-cta-text {
+    font-size: var(--font-size-sm, 0.85rem);
+  }
+
+  .lunar-sticky-cta-btn {
+    width: 100%;
+  }
+}

@@ -66,11 +66,17 @@ class AsaasWebhookController extends Controller
         try {
             // PASSANDO A URL DA FATURA ADICIONAL PARA O SERVICE
             $paymentService->confirmPayment($paymentId, $status, $customerId, $paymentLinkId, $externalReference, $amount, $paymentMethod, $invoiceUrl);
+
+            doAction('asaas_payment_confirmed', compact('paymentId', 'status', 'customerId', 'paymentLinkId', 'externalReference', 'amount', 'paymentMethod', 'invoiceUrl'));
+
             return response()->json(['success' => true, 'message' => 'Webhook processado']);
         } catch (\Exception $e) {
             Log::error('[ASAAS WEBHOOK] Erro excepcional durante processamento.', [
                 'error' => $e->getMessage()
             ]);
+
+            doAction('asaas_payment_error', $e->getMessage());
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
         }
     }
