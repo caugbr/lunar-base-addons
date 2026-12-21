@@ -1,0 +1,63 @@
+{
+    "name": "Chat Rooms",
+    "description": "Salas de bate-papo genéricas com widget flutuante global na administração e moderação por sala.",
+    "version": "1.0.0",
+    "provider": "Plugins\\ChatRooms\\ChatRoomsServiceProvider",
+    "configurable": {
+        "menuAfterItem": {
+            "type": "string",
+            "default": "Usuários",
+            "description": "Label do item referência para posicionar o link no menu da admin"
+        },
+        "menuSet": {
+            "type": "integer",
+            "default": 1,
+            "description": "Índice do set de links para inserir o link no menu da admin"
+        },
+        "widgetPosition": {
+            "type": "string",
+            "default": "bottom-right",
+            "description": "Canto da tela onde o widget aparece ('bottom-right' ou 'bottom-left')"
+        },
+        "pollingOpenSeconds": {
+            "type": "integer",
+            "default": 4,
+            "description": "Intervalo em segundos para buscar novas mensagens com o widget aberto"
+        },
+        "pollingClosedSeconds": {
+            "type": "integer",
+            "default": 15,
+            "description": "Intervalo em segundos para atualizar não lidas com o widget fechado"
+        },
+        "maxMessageLength": {
+            "type": "integer",
+            "default": 2000,
+            "description": "Limite máximo de caracteres por mensagem"
+        },
+        "allowAuthorDelete": {
+            "type": "boolean",
+            "default": true,
+            "description": "Permite que o autor apague suas próprias mensagens"
+        },
+        "allowImages": {
+            "type": "boolean",
+            "default": true,
+            "description": "Permite enviar e colar (Ctrl+V) imagens nas salas"
+        },
+        "allowFiles": {
+            "type": "boolean",
+            "default": true,
+            "description": "Permite anexar documentos (PDF, DOCX, planilhas, ZIP)"
+        },
+        "maxAttachmentMb": {
+            "type": "integer",
+            "default": 5,
+            "description": "Tamanho máximo por anexo em MB"
+        }
+    },
+    "tags": [
+        "interaction",
+        "utils",
+        "system"
+    ]
+}

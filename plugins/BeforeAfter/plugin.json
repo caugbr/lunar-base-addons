@@ -1,7 +1,7 @@
 {
-    "name": "BeforeAfter",
+    "name": "Before After",
     "description": "Bloco comparador de imagens Antes / Depois com slider interativo.",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "provider": "Plugins\\BeforeAfter\\BeforeAfterServiceProvider",
     "tags": [
         "editor",
