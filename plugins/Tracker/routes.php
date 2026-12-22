@@ -15,5 +15,6 @@ Route::middleware(['web', 'auth'])
         Route::get('/hourly', [TrackerController::class, 'hourly'])->name('hourly');
         Route::get('/pages', [TrackerController::class, 'pages'])->name('pages');
         Route::get('/referrers', [TrackerController::class, 'referrers'])->name('referrers');
-        Route::get('/events', [TrackerController::class, 'events'])->name('events'); // Relatório completo de eventos
+        Route::get('/locations', [TrackerController::class, 'locations'])->name('locations');
+        Route::get('/events', [TrackerController::class, 'events'])->name('events');
     });

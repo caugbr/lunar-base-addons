@@ -57,6 +57,14 @@ class TrackerServiceProvider extends ServiceProvider
         ]);
 
         AdminMenu::addSubItem('Tráfego', [
+            'label'      => 'Localização',
+            'icon'       => 'map-pin',
+            'route'      => 'admin.tracker.locations',
+            'active'     => 'admin.tracker.locations',
+            'role'       => 'admin',
+        ]);
+
+        AdminMenu::addSubItem('Tráfego', [
             'label'      => 'Eventos',
             'icon'       => 'mouse-pointer-click',
             'route'      => 'admin.tracker.events',
@@ -73,24 +81,22 @@ class TrackerServiceProvider extends ServiceProvider
 
     private function registerEventTrackerScript(): void
     {
-        // $eventUrl  = route('tracker.api.event');
         $eventUrl  = url('/tracker/api/event');
         $csrfToken = csrf_token();
 
-        if (function_exists('add_inline_script')) {
+        if (function_exists('addInlineScript')) {
             $inlineConfig = "window.TRACKER_CONFIG = { eventUrl: '{$eventUrl}', csrfToken: '{$csrfToken}' };";
-            add_inline_script($inlineConfig);
+            addInlineScript($inlineConfig);
         }
 
         if (function_exists('addScript')) {
-            // Ajuste o caminho do asset conforme a estrutura pública de plugins do seu sistema
             addScript(
                 'tracker-events',
                 asset('plugins/tracker/js/eventTracker.js'),
                 [],
                 '1.0.0',
-                true, // inFooter
-                true  // defer
+                true,
+                true
             );
         }
     }

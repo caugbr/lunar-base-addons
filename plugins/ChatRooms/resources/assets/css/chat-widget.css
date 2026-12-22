@@ -324,13 +324,13 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .lunar-chat-messages-items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .lunar-chat-load-older {
@@ -349,12 +349,44 @@
 .lunar-chat-msg {
   display: flex;
   flex-direction: column;
-  max-width: 85%;
+  max-width: 88%;
   align-self: flex-start;
 }
 
 .lunar-chat-msg.is-mine {
   align-self: flex-end;
+  align-items: flex-end;
+}
+
+.lunar-chat-msg-author {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--chat-muted);
+  margin-bottom: 3px;
+  padding: 0 4px;
+}
+
+/* Linha balão + botões laterais */
+.lunar-chat-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.lunar-chat-msg.is-mine .lunar-chat-msg-row {
+  flex-direction: row-reverse;
+}
+
+.lunar-chat-msg-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.lunar-chat-msg.is-mine .lunar-chat-msg-main {
+  align-items: flex-end;
 }
 
 .lunar-chat-msg-bubble {
@@ -366,6 +398,7 @@
   font-size: 13px;
   line-height: 1.42;
   word-break: break-word;
+  min-width: 120px;
 }
 
 .lunar-chat-msg.is-mine .lunar-chat-msg-bubble {
@@ -381,14 +414,6 @@
   color: var(--chat-muted);
   font-style: italic;
   font-size: 12px;
-}
-
-.lunar-chat-msg-author {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--chat-muted);
-  margin-bottom: 2px;
-  padding: 0 4px;
 }
 
 .lunar-chat-msg-text {
@@ -409,33 +434,189 @@
   cursor: pointer;
 }
 
-.lunar-chat-msg-meta {
+/* Coluna lateral: chevron-down em cima, smile+contador embaixo */
+.lunar-chat-msg-side {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.lunar-chat-msg.is-mine .lunar-chat-msg-side {
+  align-items: flex-end;
+}
+
+.lunar-chat-menu-trigger {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--chat-border);
+  color: var(--chat-muted);
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lunar-chat-menu-trigger:hover {
+  background: var(--chat-accent);
+  color: #ffffff;
+}
+
+.lunar-chat-react-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--chat-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lunar-chat-react-trigger[hidden] { display: none !important; }
+
+/* Nas minhas mensagens, o número vem à esquerda do smile */
+.lunar-chat-msg.is-mine .lunar-chat-react-trigger {
+  flex-direction: row-reverse;
+}
+
+.lunar-chat-react-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--chat-border);
+  color: var(--chat-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lunar-chat-react-trigger.has-mine .lunar-chat-react-circle {
+  box-shadow: 0 0 0 0.5px var(--chat-accent);
+  color: var(--chat-accent);
+}
+
+.lunar-chat-react-trigger:hover .lunar-chat-react-circle {
+  background: var(--chat-accent);
+  color: #ffffff;
+}
+
+/* Data e hora abaixo da mensagem */
+.lunar-chat-msg-meta {
+  margin-top: 3px;
   padding: 0 4px;
   font-size: 10.5px;
   color: var(--chat-muted);
 }
 
-.lunar-chat-msg.is-mine .lunar-chat-msg-meta {
+/* Conteúdo dentro do LunarContextMenu para reações */
+.lunar-ctx-quick-reactions {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 4px;
+  padding: 2px 2px 4px;
 }
 
-.lunar-chat-msg-action {
+.lunar-ctx-react-opt {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.lunar-ctx-react-opt:hover {
+  background: var(--ctx-surface, #f1f5f9);
+  transform: scale(1.16);
+}
+
+.lunar-ctx-react-opt.is-active {
+  background: rgba(99, 102, 241, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.45);
+}
+
+.lunar-ctx-react-opt img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.lunar-ctx-reactions-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 195px;
+  padding: 4px;
+}
+
+.lunar-ctx-react-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ctx-border, #e2e8f0);
+}
+
+.lunar-ctx-react-group:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.lunar-ctx-react-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.lunar-ctx-react-group-head img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.lunar-ctx-react-group-head small {
+  margin-left: auto;
+  color: var(--ctx-muted, #64748b);
+  font-weight: 600;
+}
+
+.lunar-ctx-react-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  padding-left: 22px;
+}
+
+.lunar-ctx-react-remove {
   background: none;
   border: none;
-  color: inherit;
-  font-size: 10.5px;
-  padding: 0;
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  padding: 0;
 }
-
-.lunar-chat-msg:hover .lunar-chat-msg-action { opacity: 0.85; }
-.lunar-chat-msg-action:hover { text-decoration: underline; opacity: 1; }
+.lunar-ctx-react-remove:hover { text-decoration: underline; }
 
 .lunar-chat-new-indicator {
   position: absolute;
@@ -869,7 +1050,6 @@
     left: 14px;
   }
 
-  /* No mobile já abre em tela cheia, então esconde o botão de maximizar */
   .js-chat-maximize {
     display: none !important;
   }

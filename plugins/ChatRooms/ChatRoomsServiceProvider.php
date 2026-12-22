@@ -66,6 +66,7 @@ class ChatRoomsServiceProvider extends ServiceProvider
                 'position' => $position,
                 'soundUrl' => asset('plugins/chat-rooms/sounds/notify.wav'),
                 'citationSoundUrl' => asset('plugins/chat-rooms/sounds/notify-citation.wav'),
+                'reactionsBaseUrl' => asset('plugins/chat-rooms/images/reactions'),
                 'pollingOpenMs' => max(2, (int) config('pluginSettings.ChatRooms.pollingOpenSeconds', 4)) * 1000,
                 'pollingClosedMs' => max(5, (int) config('pluginSettings.ChatRooms.pollingClosedSeconds', 15)) * 1000,
                 'maxLength' => max(50, (int) config('pluginSettings.ChatRooms.maxMessageLength', 2000)),

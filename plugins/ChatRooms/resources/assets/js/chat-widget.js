@@ -66,6 +66,7 @@
   let currentRoomMeta = null;
   let roomMembers = [];
   let isFetching = false;
+  const messageStore = new Map();
 
   // Anexo pendente
   let pendingAttachment = null;
@@ -81,6 +82,24 @@
   let prevUnreadByRoom = null;
   let prevMentionByRoom = null;
   const baseTitle = document.title;
+
+  const REACTIONS = [
+    { key: 'thumbs-up', file: 'thumbs-up.png', label: 'Curtir' },
+    { key: 'heart',     file: 'heart.png',     label: 'Amei' },
+    { key: 'laugh',     file: 'laugh.png',     label: 'Haha' },
+    { key: 'surprise',  file: 'surprise.png',  label: 'Uau' },
+    { key: 'cry',       file: 'cry.png',       label: 'Triste' },
+    { key: 'pray',      file: 'pray.png',      label: 'Obrigado' },
+  ];
+  const reactionMap = Object.fromEntries(REACTIONS.map((r) => [r.key, r]));
+
+  const ICONS = {
+    chevronDown: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    smile: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
+    reply: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>',
+    pin: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
+    trash: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  };
 
   // Lightbox / Slideshow
   let lightboxEl = null;
@@ -274,6 +293,12 @@
     }
   }
 
+  function closeContextMenu() {
+    if (window.LunarContextMenu) {
+      window.LunarContextMenu.close();
+    }
+  }
+
   function applyMaximizedState(isMax) {
     panel.classList.toggle('is-maximized', !!isMax);
     root.querySelectorAll('.js-chat-maximize').forEach((btn) => {
@@ -288,6 +313,7 @@
   }
 
   function toggleMaximize() {
+    closeContextMenu();
     state.isMaximized = !state.isMaximized;
     saveState();
     applyMaximizedState(state.isMaximized);
@@ -325,6 +351,7 @@
     state.isOpen = false;
     saveState();
     closeMentions();
+    closeContextMenu();
     closeLightbox();
     panel.classList.remove('is-open');
     launcher.classList.remove('is-hidden');
@@ -338,7 +365,9 @@
     saveState();
     currentRoomMeta = null;
     roomMembers = [];
+    messageStore.clear();
     closeMentions();
+    closeContextMenu();
     closeLightbox();
     clearPendingAttachment();
     renderPinnedBar(null, false);
@@ -357,7 +386,9 @@
     viewRooms.hidden = true;
     viewRoom.hidden = false;
     membersDrawer.hidden = true;
+    messageStore.clear();
     closeMentions();
+    closeContextMenu();
     closeLightbox();
     clearPendingAttachment();
     renderPinnedBar(null, false);
@@ -407,12 +438,10 @@
     div.querySelector('.js-lb-prev').addEventListener('click', () => stepLightbox(-1));
     div.querySelector('.js-lb-next').addEventListener('click', () => stepLightbox(1));
 
-    // Fecha ao clicar fora da imagem e dos controles
     div.querySelector('.lunar-chat-lb-stage').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeLightbox();
     });
 
-    // Swipe no mobile
     const stage = div.querySelector('.lunar-chat-lb-stage');
     stage.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
@@ -437,7 +466,7 @@
     lightboxItems = anchors.map((a) => {
       const msgEl = a.closest('.lunar-chat-msg');
       const authorEl = msgEl?.querySelector('.lunar-chat-msg-author');
-      const timeEl = msgEl?.querySelector('.lunar-chat-msg-meta span');
+      const timeEl = msgEl?.querySelector('.lunar-chat-msg-meta');
       const author = msgEl?.classList.contains('is-mine') ? 'Você' : (authorEl?.textContent || '');
       const time = timeEl?.textContent || '';
 
@@ -635,6 +664,17 @@
         if (Array.isArray(data.deleted_ids) && data.deleted_ids.length) {
           data.deleted_ids.forEach((id) => markMessageNodeDeleted(id));
         }
+        if (data.updated_reactions && typeof data.updated_reactions === 'object') {
+          const canReactNow = data.my_status !== 'muted' && (!data.room.is_locked || data.my_role === 'moderator');
+          Object.entries(data.updated_reactions).forEach(([msgId, reactions]) => {
+            const stored = messageStore.get(Number(msgId));
+            if (stored) {
+              stored.reactions = reactions;
+              stored.can_react = canReactNow;
+            }
+            updateMessageReactionTrigger(Number(msgId));
+          });
+        }
         if (data.messages.length) {
           const emptyEl = messagesItems.querySelector('.lunar-chat-empty');
           if (emptyEl) emptyEl.remove();
@@ -731,7 +771,22 @@
     `;
   }
 
+  function getReactionSummaryInfo(reactions) {
+    if (!Array.isArray(reactions) || !reactions.length) {
+      return { total: 0, mine: false };
+    }
+    let total = 0;
+    let mine = false;
+    reactions.forEach((r) => {
+      total += Number(r.count || 0);
+      if (r.reacted_by_me) mine = true;
+    });
+    return { total, mine };
+  }
+
   function buildMessageNode(m) {
+    messageStore.set(m.id, m);
+
     const wrap = document.createElement('div');
     wrap.className = `lunar-chat-msg${m.is_mine ? ' is-mine' : ''}${m.is_deleted ? ' is-deleted' : ''}`;
     wrap.dataset.msgId = m.id;
@@ -758,34 +813,55 @@
       ? escapeHtml(m.deleted_label || 'Mensagem removida')
       : `${attHtml}${textHtml}`;
 
-    const actionsHtml = !m.is_deleted
+    const sideHtml = !m.is_deleted
       ? `
-        <button type="button" class="lunar-chat-msg-action js-reply-msg">Responder</button>
-        ${m.can_pin ? `<button type="button" class="lunar-chat-msg-action js-pin-msg">${m.is_pinned ? 'Desafixar' : 'Fixar'}</button>` : ''}
-        ${m.can_delete ? '<button type="button" class="lunar-chat-msg-action js-delete-msg">Apagar</button>' : ''}
+        <div class="lunar-chat-msg-side">
+          <button type="button" class="lunar-chat-menu-trigger js-msg-menu" title="Opções da mensagem">
+            ${ICONS.chevronDown}
+          </button>
+          <button type="button" class="lunar-chat-react-trigger js-msg-reactions" title="Ver reações" hidden>
+            <span class="lunar-chat-react-circle">${ICONS.smile}</span>
+            <span class="lunar-chat-react-count">0</span>
+          </button>
+        </div>
       `
       : '';
 
+    const dateTime = [m.date, m.time].filter(Boolean).join(' ');
+
     wrap.innerHTML = `
       ${authorHtml}
-      <div class="lunar-chat-msg-bubble">
-        ${quoteHtml}
-        ${bodyHtml}
-      </div>
-      <div class="lunar-chat-msg-meta">
-        <span>${escapeHtml(m.time)}</span>
-        ${actionsHtml}
+      <div class="lunar-chat-msg-row">
+        <div class="lunar-chat-msg-main">
+          <div class="lunar-chat-msg-bubble">
+            ${quoteHtml}
+            ${bodyHtml}
+          </div>
+          <div class="lunar-chat-msg-meta">${escapeHtml(dateTime)}</div>
+        </div>
+        ${sideHtml}
       </div>
     `;
 
-    const replyBtn = wrap.querySelector('.js-reply-msg');
-    if (replyBtn) replyBtn.addEventListener('click', () => setReply(m));
+    if (!m.is_deleted) {
+      updateMessageReactionTrigger(m.id, wrap);
 
-    const pinBtn = wrap.querySelector('.js-pin-msg');
-    if (pinBtn) pinBtn.addEventListener('click', () => togglePinMessage(m.id));
+      const menuBtn = wrap.querySelector('.js-msg-menu');
+      if (menuBtn) {
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMessageContextMenu(e, m.id, 'element');
+        });
+      }
 
-    const deleteBtn = wrap.querySelector('.js-delete-msg');
-    if (deleteBtn) deleteBtn.addEventListener('click', () => deleteMessage(m.id, wrap));
+      const reactBtn = wrap.querySelector('.js-msg-reactions');
+      if (reactBtn) {
+        reactBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReactionsDetailsMenu(e, m.id);
+        });
+      }
+    }
 
     const quoteEl = wrap.querySelector('.lunar-chat-msg-quote');
     if (quoteEl) {
@@ -802,15 +878,196 @@
     messagesItems.appendChild(buildMessageNode(m));
   }
 
+  function updateMessageReactionTrigger(messageId, targetNode = null) {
+    const node = targetNode || messagesItems.querySelector(`[data-msg-id="${messageId}"]`);
+    const msg = messageStore.get(Number(messageId));
+    if (!node || !msg) return;
+
+    const btn = node.querySelector('.js-msg-reactions');
+    if (!btn) return;
+
+    const { total, mine } = getReactionSummaryInfo(msg.reactions);
+    if (total <= 0) {
+      btn.hidden = true;
+      btn.classList.remove('has-mine');
+      return;
+    }
+
+    const countEl = btn.querySelector('.lunar-chat-react-count');
+    if (countEl) countEl.textContent = String(total);
+    btn.classList.toggle('has-mine', mine);
+    btn.hidden = false;
+  }
+
   function markMessageNodeDeleted(id) {
     const node = messagesItems.querySelector(`[data-msg-id="${id}"]`);
+    const stored = messageStore.get(Number(id));
+    if (stored) {
+      stored.is_deleted = true;
+      stored.reactions = [];
+    }
     if (!node || node.classList.contains('is-deleted')) return;
+
     node.classList.add('is-deleted');
     const bubble = node.querySelector('.lunar-chat-msg-bubble');
     if (bubble) bubble.textContent = 'Mensagem removida';
-    node.querySelectorAll('.lunar-chat-msg-action').forEach((b) => b.remove());
+    const side = node.querySelector('.lunar-chat-msg-side');
+    if (side) side.remove();
+
     if (pinnedBar.dataset.msgId && Number(pinnedBar.dataset.msgId) === Number(id)) {
       renderPinnedBar(null, false);
+    }
+  }
+
+  // ===== Menus via LunarContextMenu =====
+  function getMessageMenuOptions(msgId) {
+    const m = messageStore.get(Number(msgId));
+    if (!m || m.is_deleted) return null;
+
+    let quickHtml = null;
+    if (m.can_react) {
+      const baseUrl = (cfg.reactionsBaseUrl || '').replace(/\/$/, '');
+      const myKey = (m.reactions || []).find((r) => r.reacted_by_me)?.key || null;
+
+      quickHtml = `
+        <div class="lunar-ctx-quick-reactions">
+          ${REACTIONS.map((def) => `
+            <button type="button"
+                    class="lunar-ctx-react-opt${myKey === def.key ? ' is-active' : ''}"
+                    data-react="${escapeHtml(def.key)}"
+                    title="${escapeHtml(def.label)}">
+              <img src="${escapeHtml(`${baseUrl}/${def.file}`)}" alt="${escapeHtml(def.label)}">
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    const items = [
+      {
+        label: 'Responder',
+        icon: ICONS.reply,
+        onClick: () => setReply(m),
+      },
+      {
+        label: m.is_pinned ? 'Desafixar' : 'Fixar',
+        icon: ICONS.pin,
+        hidden: !m.can_pin,
+        onClick: () => togglePinMessage(m.id),
+      },
+    ];
+
+    if (m.can_delete) {
+      items.push({ type: 'separator' });
+      items.push({
+        label: 'Apagar',
+        icon: ICONS.trash,
+        danger: true,
+        onClick: () => deleteMessage(m.id),
+      });
+    }
+
+    return {
+      html: quickHtml,
+      items,
+      onOpen: (menuEl) => {
+        menuEl.querySelectorAll('[data-react]').forEach((btn) => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const key = btn.dataset.react;
+            closeContextMenu();
+            toggleReaction(m.id, key);
+          });
+        });
+      },
+    };
+  }
+
+  function openMessageContextMenu(event, msgId, anchorMode = 'pointer') {
+    if (!window.LunarContextMenu) return;
+    const opts = getMessageMenuOptions(msgId);
+    if (!opts) return;
+
+    window.LunarContextMenu.open(event, {
+      boundary: '#lunar-chat-panel',
+      anchor: anchorMode,
+      ...opts,
+    });
+  }
+
+  function openReactionsDetailsMenu(event, msgId) {
+    if (!window.LunarContextMenu) return;
+    const m = messageStore.get(Number(msgId));
+    if (!m || m.is_deleted || !Array.isArray(m.reactions) || !m.reactions.length) return;
+
+    const baseUrl = (cfg.reactionsBaseUrl || '').replace(/\/$/, '');
+    const container = document.createElement('div');
+    container.className = 'lunar-ctx-reactions-summary';
+
+    m.reactions.forEach((r) => {
+      const def = reactionMap[r.key];
+      if (!def) return;
+
+      const group = document.createElement('div');
+      group.className = 'lunar-ctx-react-group';
+
+      const head = document.createElement('div');
+      head.className = 'lunar-ctx-react-group-head';
+      head.innerHTML = `
+        <img src="${escapeHtml(`${baseUrl}/${def.file}`)}" alt="${escapeHtml(def.label)}">
+        <span>${escapeHtml(def.label)}</span>
+        <small>${r.count}</small>
+      `;
+      group.appendChild(head);
+
+      const users = Array.isArray(r.users) ? r.users : [];
+      users.forEach((u) => {
+        const row = document.createElement('div');
+        row.className = 'lunar-ctx-react-user';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = u.name;
+        row.appendChild(nameSpan);
+
+        if (u.is_me && m.can_react) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'lunar-ctx-react-remove';
+          rmBtn.textContent = 'Remover';
+          rmBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeContextMenu();
+            toggleReaction(m.id, r.key);
+          });
+          row.appendChild(rmBtn);
+        }
+
+        group.appendChild(row);
+      });
+
+      container.appendChild(group);
+    });
+
+    window.LunarContextMenu.open(event, {
+      boundary: '#lunar-chat-panel',
+      anchor: 'element',
+      html: container,
+    });
+  }
+
+  async function toggleReaction(messageId, reactionKey) {
+    try {
+      const res = await api(`${cfg.endpoints.messageDeleteBase}/${messageId}/react`, {
+        method: 'POST',
+        body: JSON.stringify({ reaction: reactionKey }),
+      });
+      const stored = messageStore.get(Number(messageId));
+      if (stored) {
+        stored.reactions = res.reactions || [];
+      }
+      updateMessageReactionTrigger(messageId);
+    } catch (err) {
+      alert(err.message);
     }
   }
 
@@ -872,11 +1129,8 @@
 
       renderPinnedBar(data.pinned_message, currentRoomMeta?.my_role === 'moderator');
 
-      messagesItems.querySelectorAll('.lunar-chat-msg').forEach((node) => {
-        const btn = node.querySelector('.js-pin-msg');
-        if (!btn) return;
-        const isNowPinned = data.pinned_message_id && Number(node.dataset.msgId) === Number(data.pinned_message_id);
-        btn.textContent = isNowPinned ? 'Desafixar' : 'Fixar';
+      messageStore.forEach((msg) => {
+        msg.is_pinned = !!(data.pinned_message_id && Number(msg.id) === Number(data.pinned_message_id));
       });
     } catch (err) {
       alert(err.message);
@@ -1000,6 +1254,7 @@
     if (!text && !pendingAttachment) return;
 
     closeMentions();
+    closeContextMenu();
     sendBtn.disabled = true;
 
     try {
@@ -1048,6 +1303,7 @@
   async function openMembersDrawer() {
     if (!state.activeRoomUuid) return;
     closeMentions();
+    closeContextMenu();
     membersDrawer.hidden = false;
     membersList.innerHTML = '<div class="lunar-chat-empty">Carregando...</div>';
 
@@ -1140,6 +1396,17 @@
         fetchSummary();
       }
     }, interval);
+  }
+
+  // Bind do menu de contexto por clique direito / long-press no celular
+  if (window.LunarContextMenu) {
+    window.LunarContextMenu.bind(messagesItems, {
+      selector: '.lunar-chat-msg:not(.is-deleted)',
+      trigger: 'contextmenu',
+      ignoreSelector: 'a, button',
+      boundary: '#lunar-chat-panel',
+      getOptions: (msgEl) => getMessageMenuOptions(msgEl.dataset.msgId),
+    });
   }
 
   // Eventos

@@ -1,11 +1,14 @@
 {
     "name": "Tracker",
     "description": "Estatísticas de acesso para o Lunar Base.",
-    "version": "1.0.1",
+    "version": "1.2.0",
     "provider": "Plugins\\Tracker\\TrackerServiceProvider",
-    "requirements": {
+    "dependencies": {
         "composer": {
-            "stevebauman/location": "^7.0"
+            "stevebauman/location": {
+                "version": "^7.0",
+                "reason": "Necessário para geolocalização (exibir dados de Cidade e País nos relatórios de acesso)."
+            }
         },
         "php": ">=8.1"
     },
@@ -39,6 +42,11 @@
             "type": "integer",
             "default": 5,
             "description": "Limite de eventos e metas de conversão exibidos no card do Dashboard."
+        },
+        "topLocationsLimit": {
+            "type": "integer",
+            "default": 5,
+            "description": "Limite de localidades mais frequentes exibidas no card do Dashboard."
         },
         "hourlyDays": {
             "type": "integer",

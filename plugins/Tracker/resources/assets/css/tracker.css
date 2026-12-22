@@ -1,0 +1,296 @@
+/* ==========================================================================
+   Tracker Plugin - Styles
+   ========================================================================== */
+
+/* Layout & Grids */
+.tracker-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.tracker-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.tracker-mt-20 {
+    margin-top: 20px;
+}
+
+.tracker-mb-25 {
+    margin-bottom: 25px;
+}
+
+.tracker-mb-30 {
+    margin-bottom: 30px;
+}
+
+.tracker-graphics-main {
+    margin-bottom: 25px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+@media (min-width: 1058px) {
+    .tracker-graphics-main {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+/* Card Boxes */
+.tracker-card-padded {
+    padding: 20px;
+}
+
+.tracker-stat-card {
+    text-align: center;
+    padding: 20px;
+}
+
+.tracker-stat-title {
+    color: #64748b;
+    margin: 0 0 5px;
+    font-size: 0.95rem;
+}
+
+.tracker-stat-value {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: #1e293b;
+    display: block;
+}
+
+.tracker-stat-value.primary {
+    color: #2563eb;
+}
+
+.tracker-stat-sub {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+.tracker-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.tracker-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.tracker-card-subtitle {
+    font-size: 0.8rem;
+    color: #64748b;
+    display: block;
+    margin-top: 2px;
+}
+
+.tracker-box-link {
+    font-size: 0.85rem;
+    color: #2563eb;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+}
+
+.tracker-box-link:hover {
+    text-decoration: underline;
+}
+
+.tracker-icon-sm {
+    width: 14px;
+    height: 14px;
+}
+
+/* Filtros */
+.tracker-filter-flex-2 {
+    flex: 2;
+}
+
+.tracker-filter-days-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.tracker-filter-days-label {
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.tracker-input-days {
+    width: 80px;
+}
+
+/* Tabelas e Células */
+.tracker-col-index {
+    width: 50px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.tracker-col-w80 {
+    width: 80px;
+}
+
+.tracker-col-w90 {
+    width: 90px;
+}
+
+.tracker-col-w100 {
+    width: 100px;
+}
+
+.tracker-col-w160 {
+    width: 160px;
+}
+
+.tracker-text-right {
+    text-align: right;
+}
+
+.tracker-text-center {
+    text-align: center;
+}
+
+.tracker-text-break {
+    word-break: break-all;
+}
+
+.tracker-font-semibold {
+    font-weight: 600;
+}
+
+.tracker-text-dark {
+    color: #1e293b;
+}
+
+.tracker-text-muted {
+    color: #64748b;
+}
+
+.tracker-country-code {
+    font-weight: 600;
+    color: #64748b;
+    margin-right: 6px;
+}
+
+.tracker-metric-highlight {
+    font-weight: 600;
+    color: #2563eb;
+}
+
+.tracker-metric-muted {
+    font-weight: 600;
+    color: #64748b;
+}
+
+.tracker-badge {
+    background: #e2e8f0;
+    color: #475569;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: inline-block;
+}
+
+.tracker-badge-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tracker-empty-cell {
+    text-align: center;
+    color: #94a3b8;
+    padding: 15px;
+}
+
+.tracker-path-code {
+    font-size: 0.95rem;
+    word-break: break-all;
+}
+
+/* Horários (Hourly) */
+.tracker-hourly-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.tracker-hourly-summary-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.tracker-hourly-summary-box.peak {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.tracker-hourly-box-label {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.tracker-hourly-box-label.peak {
+    color: #2563eb;
+}
+
+.tracker-hourly-box-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 5px;
+}
+
+.tracker-hourly-box-value.peak {
+    color: #1d4ed8;
+}
+
+.tracker-row-peak {
+    background-color: #f0fdf4;
+}
+
+.tracker-text-peak {
+    color: #15803d;
+}
+
+.tracker-peak-badge {
+    font-size: 0.75rem;
+    background: #22c55e;
+    color: #ffffff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+/* Charts */
+canvas#chart-daily-views,
+canvas#chart-hourly-views {
+    width: 100% !important;
+}
+
+canvas#chart-devices {
+    margin: auto;
+}

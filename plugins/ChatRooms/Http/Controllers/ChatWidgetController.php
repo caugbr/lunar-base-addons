@@ -12,11 +12,14 @@ use Illuminate\Support\Str;
 use Plugins\ChatRooms\Models\ChatMessage;
 use Plugins\ChatRooms\Models\ChatRoom;
 use Plugins\ChatRooms\Models\ChatRoomUser;
+use Illuminate\Support\Collection;
+use Plugins\ChatRooms\Models\ChatMessageReaction;
 
 class ChatWidgetController extends Controller
 {
     protected array $imageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
     protected array $fileExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'csv', 'zip', 'rar', '7z'];
+    protected array $allowedReactions = ['thumbs-up', 'heart', 'laugh', 'surprise', 'cry', 'pray'];
 
     public function summary(): JsonResponse
     {
@@ -121,6 +124,7 @@ class ChatWidgetController extends Controller
                 'user:id,name',
                 'deletedByUser:id,name',
                 'replyTo' => fn($q) => $q->withTrashed()->with('user:id,name'),
+                'reactions.user:id,name'
             ])
             ->where('room_id', $room->id);
 
@@ -140,6 +144,18 @@ class ChatWidgetController extends Controller
                 ->where('deleted_at', '>=', now()->subSeconds(30))
                 ->pluck('id')
                 ->all();
+
+            $updatedReactions = [];
+            $reactedMsgs = ChatMessage::with(['reactions.user:id,name'])
+                ->where('room_id', $room->id)
+                ->where('id', '<=', $afterId)
+                ->whereNotNull('reactions_updated_at')
+                ->where('reactions_updated_at', '>=', now()->subSeconds(20))
+                ->get();
+
+            foreach ($reactedMsgs as $rm) {
+                $updatedReactions[$rm->id] = $this->summarizeReactions($rm->reactions, auth()->id());
+            }
         } elseif ($beforeId > 0) {
             $fetched = (clone $baseQuery)
                 ->where('id', '<', $beforeId)
@@ -270,6 +286,7 @@ class ChatWidgetController extends Controller
         $message->load([
             'user:id,name',
             'replyTo' => fn($q) => $q->withTrashed()->with('user:id,name'),
+            'reactions.user:id,name'
         ]);
 
         return response()->json([
@@ -716,6 +733,98 @@ class ChatWidgetController extends Controller
             ),
             'time' => $msg->created_at?->format('H:i') ?? '',
             'date' => $msg->created_at?->format('d/m/Y') ?? '',
+            'reactions' => $isDeleted ? [] : $this->summarizeReactions($msg->reactions, auth()->id()),
+            'can_react' => !$isDeleted && !$viewerMembership->isMuted() && (!$room?->is_locked || $viewerMembership->isModerator()),
         ];
+    }
+
+    public function react(Request $request, ChatMessage $message): JsonResponse
+    {
+        $room = $message->room;
+        $membership = $this->getMembershipOrFail($room);
+
+        if ($message->trashed()) {
+            abort(404);
+        }
+
+        if ($membership->isMuted()) {
+            return response()->json(['message' => 'Você foi silenciado nesta sala.'], 403);
+        }
+
+        if ($room->is_locked && !$membership->isModerator()) {
+            return response()->json(['message' => 'Esta sala está trancada.'], 403);
+        }
+
+        $validated = $request->validate([
+            'reaction' => ['required', 'string', 'in:' . implode(',', $this->allowedReactions)],
+        ]);
+
+        $reactionKey = $validated['reaction'];
+        $userId = auth()->id();
+
+        $existing = ChatMessageReaction::where('message_id', $message->id)
+            ->where('user_id', $userId)
+            ->first();
+
+        if ($existing && $existing->reaction === $reactionKey) {
+            $existing->delete();
+        } elseif ($existing) {
+            $existing->update(['reaction' => $reactionKey]);
+        } else {
+            ChatMessageReaction::create([
+                'message_id' => $message->id,
+                'user_id' => $userId,
+                'reaction' => $reactionKey,
+            ]);
+        }
+
+        $message->update(['reactions_updated_at' => now()]);
+
+        $reactions = $message->reactions()->with('user:id,name')->get();
+
+        return response()->json([
+            'message_id' => $message->id,
+            'reactions' => $this->summarizeReactions($reactions, $userId),
+        ]);
+    }
+
+    protected function summarizeReactions(Collection $reactions, int $viewerId): array
+    {
+        if ($reactions->isEmpty()) {
+            return [];
+        }
+
+        $grouped = $reactions->groupBy('reaction');
+        $result = [];
+
+        foreach ($this->allowedReactions as $key) {
+            if (!$grouped->has($key)) {
+                continue;
+            }
+
+            $items = $grouped->get($key);
+            $names = $items->map(fn($r) => (int) $r->user_id === $viewerId ? 'Você' : ($r->user?->name ?? 'Usuário'))
+                ->values();
+
+            $previewNames = $names->take(8)->implode(', ');
+            if ($names->count() > 8) {
+                $previewNames .= ' +' . ($names->count() - 8);
+            }
+
+            $usersList = $items->map(fn($r) => [
+                'name' => (int) $r->user_id === $viewerId ? 'Você' : ($r->user?->name ?? 'Usuário'),
+                'is_me' => (int) $r->user_id === $viewerId,
+            ])->values()->all();
+
+            $result[] = [
+                'key' => $key,
+                'count' => $items->count(),
+                'reacted_by_me' => $items->contains(fn($r) => (int) $r->user_id === $viewerId),
+                'tooltip' => $previewNames,
+                'users' => $usersList,
+            ];
+        }
+
+        return $result;
     }
 }

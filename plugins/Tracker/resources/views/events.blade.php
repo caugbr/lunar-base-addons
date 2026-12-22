@@ -3,25 +3,31 @@
 @section('header_title', 'Tracker: Eventos de Conversão')
 @section('header_subtitle', "Relatório de ações e cliques rastreados (Últimos {$days} dias)")
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('tracker/css/tracker.css') }}">
+@endpush
+
 @section('content')
+<link rel="stylesheet" href="{{ asset('tracker/css/tracker.css') }}">
+
 <div class="admin-card">
     <div class="admin-card-header">
         <h2><x-lucide-mouse-pointer-click class="lucid-icon" /> Eventos & Ações Rastradas</h2>
         <a href="{{ route('admin.tracker.index') }}" class="admin-btn admin-btn-secondary">
-            <x-lucide-arrow-left class="lucid-icon" /> <span>Voltar ao Dashboard</span>
+            <x-lucide-arrow-left class="lucid-icon" /> <span>Voltar</span>
         </a>
     </div>
 
     <form method="GET" action="{{ route('admin.tracker.events') }}" class="admin-filters">
         <div class="admin-filters-row">
-            <div class="admin-filter-group" style="flex: 2;">
+            <div class="admin-filter-group tracker-filter-flex-2">
                 <input type="text" name="search" value="{{ $search }}" class="admin-filter-input" placeholder="Buscar por nome do evento...">
             </div>
             <div class="admin-filter-group">
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <span style="font-size: 0.9rem; color: #64748b;">Últimos</span>
-                    <input type="number" name="days" value="{{ $days }}" min="1" max="365" class="admin-filter-input" style="width: 80px;">
-                    <span style="font-size: 0.9rem; color: #64748b;">dias</span>
+                <div class="tracker-filter-days-group">
+                    <span class="tracker-filter-days-label">Últimos</span>
+                    <input type="number" name="days" value="{{ $days }}" min="1" max="365" class="admin-filter-input tracker-input-days">
+                    <span class="tracker-filter-days-label">dias</span>
                 </div>
             </div>
             <div class="admin-filter-actions">
@@ -39,35 +45,35 @@
         <table class="admin-table">
             <thead>
                 <tr>
-                    <th style="width: 50px;">#</th>
+                    <th class="tracker-col-index">#</th>
                     <th>Nome do Evento</th>
                     <th>Categoria</th>
-                    <th style="text-align: right; width: 160px;">Total de Cliques</th>
-                    <th style="text-align: right; width: 160px;">Usuários Únicos</th>
+                    <th class="tracker-text-right tracker-col-w160">Total de Cliques</th>
+                    <th class="tracker-text-right tracker-col-w160">Usuários Únicos</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($events as $index => $item)
                 <tr>
-                    <td style="color: #94a3b8; font-weight: 500;">
+                    <td class="tracker-col-index">
                         {{ $events->firstItem() + $index }}
                     </td>
                     <td>
-                        <strong style="color: #1e293b; font-size: 0.95rem;">{{ $item->event_name }}</strong>
+                        <strong class="tracker-text-dark">{{ $item->event_name }}</strong>
                     </td>
                     <td>
                         @if($item->event_category)
-                            <span class="badge" style="background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">
+                            <span class="tracker-badge">
                                 {{ $item->event_category }}
                             </span>
                         @else
-                            <span style="color: #94a3b8;">-</span>
+                            <span class="tracker-empty-dash">-</span>
                         @endif
                     </td>
-                    <td style="text-align: right; font-weight: 600; color: #2563eb;">
+                    <td class="tracker-text-right tracker-metric-highlight">
                         {{ number_format($item->total, 0, ',', '.') }}
                     </td>
-                    <td style="text-align: right; font-weight: 600; color: #1e293b;">
+                    <td class="tracker-text-right tracker-metric-dark">
                         {{ number_format($item->unique_users, 0, ',', '.') }}
                     </td>
                 </tr>

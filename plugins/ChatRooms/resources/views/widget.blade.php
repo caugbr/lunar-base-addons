@@ -164,6 +164,7 @@
     </div>
 </div>
 
+<x-context-menu inline />
 <script>
     window.LUNAR_CHAT_CONFIG = @json($config);
 </script>

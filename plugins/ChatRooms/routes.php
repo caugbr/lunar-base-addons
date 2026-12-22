@@ -25,6 +25,9 @@ Route::middleware(['web', 'auth'])
 
         Route::patch('rooms/{room:uuid}/pin', [ChatWidgetController::class, 'togglePin'])->name('pin');
         Route::get('attachments/{message}', [ChatWidgetController::class, 'attachment'])->name('attachment');
+        Route::post('messages/{message}/react', [ChatWidgetController::class, 'react'])
+            ->middleware('throttle:60,1')
+            ->name('react');
     });
 
 // Gerenciamento de salas no painel (restringido por manage-chats no controller)

@@ -5,6 +5,7 @@ namespace Plugins\ChatRooms\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ChatMessage extends Model
@@ -24,6 +25,11 @@ class ChatMessage extends Model
         'attachment_size',
         'attachment_type',
         'deleted_by',
+        'reactions_updated_at'
+    ];
+
+    protected $casts = [
+        'reactions_updated_at' => 'datetime'
     ];
 
     public function room(): BelongsTo
@@ -44,5 +50,10 @@ class ChatMessage extends Model
     public function replyTo(): BelongsTo
     {
         return $this->belongsTo(ChatMessage::class, 'reply_to_id')->withTrashed();
+    }
+
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(ChatMessageReaction::class, 'message_id');
     }
 }
